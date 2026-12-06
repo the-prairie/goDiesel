@@ -29,7 +29,7 @@ export interface RouteSceneManifest {
   activityType: string;
   center: { lat: number; lng: number };
   totalDistanceM: number;
-  elevationGainM: number;
+  elevationGainM: number | null;
   altitudeSource: "recorded-activity";
   path: RouteScenePoint[];
   sourceRoute: QuestRoute;

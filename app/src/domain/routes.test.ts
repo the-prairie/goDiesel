@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 
 import manifest from "@/data/generated/routes.manifest.json";
-import { climbLabel, parseRouteDetail, parseRouteSummary, recordedClimbM } from "@/domain/route";
+import { climbLabel, parseRouteDetail, parseRouteSummary } from "@/domain/route";
 
 function validRouteDetail(overrides: Record<string, unknown> = {}) {
   return {
@@ -483,9 +483,8 @@ describe("elevation status", () => {
       expect(generated).not.toHaveProperty("elevation_status");
       expect(typeof generated.elevation_gain_m).toBe("number");
       const route = parseRouteSummary(generated);
-      expect(route.elevationStatus).toBe("recorded");
       expect(route.elevationGainM).toBe(generated.elevation_gain_m);
-      expect(recordedClimbM(route)).toBe(generated.elevation_gain_m);
+      expect(route.elevationGainM).toBe(generated.elevation_gain_m);
       expect(climbLabel(route)).toBe(`${(generated.elevation_gain_m as number).toLocaleString()} m up`);
       expect(route.trace.map((point) => point.elev)).toEqual(
         (generated.trace as unknown[][]).map((point) => point[2]),
@@ -499,9 +498,8 @@ describe("elevation status", () => {
       expect(generated).not.toHaveProperty("elevation_status");
       expect(typeof generated.elevation_gain_m).toBe("number");
       const route = parseRouteDetail(generated);
-      expect(route.elevationStatus).toBe("recorded");
       expect(route.elevationGainM).toBe(generated.elevation_gain_m);
-      expect(recordedClimbM(route)).toBe(generated.elevation_gain_m);
+      expect(route.elevationGainM).toBe(generated.elevation_gain_m);
       expect(route.route.map((point) => point.elev)).toEqual(
         (generated.route as { elev: number }[]).map((point) => point.elev),
       );
@@ -511,16 +509,15 @@ describe("elevation status", () => {
   it("treats an explicit recorded status like an absent one", () => {
     const route = parseRouteDetail(validRouteDetail({ elevation_status: "recorded" }));
 
-    expect(route.elevationStatus).toBe("recorded");
-    expect(recordedClimbM(route)).toBe(240);
+    expect(route.elevationGainM).toBe(240);
     expect(climbLabel(route)).toBe("240 m up");
   });
 
   it("parses a detail with unknown elevation without a zero climb", () => {
     const route = parseRouteDetail(unknownElevationDetail());
 
-    expect(route.elevationStatus).toBe("unavailable");
-    expect(recordedClimbM(route)).toBeNull();
+    expect(route.elevationGainM).toBeNull();
+    expect(route.elevationGainM).toBeNull();
     expect(climbLabel(route)).toBe("Climb not recorded");
     expect(climbLabel(route)).not.toMatch(/\b0 m\b/);
     expect(route.replay.geometryStatus).toBe("ready");
@@ -541,9 +538,9 @@ describe("elevation status", () => {
       replay: { geometry_status: "ready" },
     });
 
-    expect(route.elevationStatus).toBe("unavailable");
+    expect(route.elevationGainM).toBeNull();
     expect(route.replay.geometryStatus).toBe("ready");
-    expect(recordedClimbM(route)).toBeNull();
+    expect(route.elevationGainM).toBeNull();
     expect(climbLabel(route, "m of climbing")).toBe("Climb not recorded");
   });
 

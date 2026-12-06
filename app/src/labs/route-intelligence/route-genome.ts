@@ -4,7 +4,7 @@ export type GenomeConfidence = "recorded" | "derived" | "prototype";
 
 export interface RouteGenomeMetric {
   label: string;
-  value: number;
+  value: number | null;
   display: string;
   confidence: GenomeConfidence;
 }
@@ -225,7 +225,7 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
   const gradeVolatility =
     bins.slice(1).reduce((sum, bin, index) => sum + Math.abs(bin.gradePct - bins[index].gradePct), 0) /
     Math.max(1, bins.length - 1);
-  const climbDensity = route.elevationGainM / route.distanceKm;
+  const climbDensity = route.elevationGainM === null ? null : route.elevationGainM / route.distanceKm;
   const environmental = environmentalPriors[route.activityId] ?? [null, null, null, null, null];
   const environmentalLabels = [
     ["built", "Built texture"],
@@ -247,7 +247,7 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
       {
         label: "Climb density",
         value: climbDensity,
-        display: `${Math.round(climbDensity)} m / km`,
+        display: climbDensity === null ? "Not recorded" : `${Math.round(climbDensity)} m / km`,
         confidence: "derived",
       },
       {

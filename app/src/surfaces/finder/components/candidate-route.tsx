@@ -6,7 +6,7 @@ import { Link, useLocation } from "react-router-dom";
 import { RouteThread } from "@/ui/route-card";
 import { Button } from "@/ui/button";
 import type { DiscoveryCandidate, PlannedRoute } from "@/domain/planning";
-import { climbLabel, recordedClimbM } from "@/domain/route";
+import { climbLabel } from "@/domain/route";
 import { cn } from "@/ui/utils";
 import { APP_PATHS, routeDetailPath } from "@/app/route-paths";
 
@@ -89,7 +89,7 @@ export function CandidateRoute({
 
         <dl className={cn("grid grid-cols-3 gap-px overflow-hidden border border-line bg-line text-sm", compact && "text-xs")}>
           <Metric label="Distance" value={`${route.distanceKm.toFixed(1)} km`} />
-          <Metric label="Climb" value={recordedClimbM(route) === null ? "Not recorded" : `${route.elevationGainM.toLocaleString()} m`} />
+          <Metric label="Climb" value={route.elevationGainM === null ? "Not recorded" : `${route.elevationGainM.toLocaleString()} m`} />
           <Metric label="Activity" value={route.type} />
         </dl>
 

@@ -61,7 +61,6 @@ function region(
     name: "Pacific",
     routes,
     totalKm: 8,
-    totalClimbM: 120,
     centerLat: 10,
     centerLng: 180,
     bounds,

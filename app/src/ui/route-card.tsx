@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CLIMB_NOT_RECORDED, recordedClimbM, type RouteSummary } from "@/domain/route";
+import { CLIMB_NOT_RECORDED, type RouteSummary } from "@/domain/route";
 import { isPlannedRoute } from "@/domain/planning";
 import { APP_PATHS, routeDetailPath } from "@/app/route-paths";
 import { RouteCover } from "@/ui/route-cover";
@@ -13,7 +13,7 @@ export function RouteCard({
   onOpen?: () => void;
 }) {
   const planned = isPlannedRoute(route);
-  const climbM = recordedClimbM(route);
+  const climbM = route.elevationGainM;
   const reviewed = route.guide.reviewStatus === "reviewed" || route.guide.reviewStatus === "published";
   const summary = route.description || (reviewed ? route.guide.vibe?.split(/(?<=[.!?])\s/)[0] : undefined)
     || (climbM === null
