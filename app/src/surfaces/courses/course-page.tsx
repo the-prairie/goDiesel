@@ -288,12 +288,12 @@ export function CoursePage() {
       </div>
       {state.view.kind !== "saved" ? (
         <PageTitle
-          eyebrow="Route studio"
+          eyebrow="Plan a route"
           title="Create a course"
           copy="Plan a loop or import a GPX. Preview it in 3D and take it to your watch."
         />
       ) : (
-        <h1 className="sr-only">Route studio</h1>
+        <h1 className="sr-only">Plan a route</h1>
       )}
       {place === "top" ? notice : null}
       <div
@@ -434,7 +434,7 @@ function ProgressNotice({
         <p>{progress.message}</p>
         {recovery === "retrySave" && hasPreview ? (
           <p className="text-sm text-ink-secondary">
-            Your preview is still here. Save course to try again.
+            Your preview is still here. Save planned route to try again.
           </p>
         ) : null}
         {recovery === "reload" ? (
@@ -575,7 +575,7 @@ function CoursePreview({
         ) : (
           <Button onClick={onSave} disabled={busy}>
             <Save />
-            Save course
+            Save planned route
           </Button>
         )}
         <Button

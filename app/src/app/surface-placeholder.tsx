@@ -27,7 +27,7 @@ const SURFACE_COPY: Record<Surface, { title: string; status: string }> = {
   // one continuous message rather than two.
   route: { title: "Route guide", status: "Loading route details." },
   replay: { title: "Replay", status: "Opening Replay…" },
-  courses: { title: "Route studio", status: "Opening the route studio…" },
+  courses: { title: "Plan a route", status: "Opening route planning…" },
   "course-preview": { title: "Course preview", status: "Opening the course preview…" },
   admin: { title: "Admin", status: "Opening Admin…" },
   lab: { title: "Lab", status: "Opening the lab…" },

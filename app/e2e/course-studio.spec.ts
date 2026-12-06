@@ -30,7 +30,7 @@ for (const viewport of [
     await expect(preview).toContainText("2 separate sections");
     await expect(preview).toContainText("Elevation unavailable");
     await preview
-      .getByRole("button", { name: "Save course", exact: true })
+      .getByRole("button", { name: "Save planned route", exact: true })
       .click();
     await expect(page).toHaveURL(/#\/courses\/course-/);
     await expect(preview).toContainText("Saved course");
@@ -170,7 +170,7 @@ for (const [activity, viewport] of [
       { timeout: 25_000 },
     );
     await preview
-      .getByRole("button", { name: "Save course", exact: true })
+      .getByRole("button", { name: "Save planned route", exact: true })
       .click();
     await expect(page).toHaveURL(/#\/courses\/course-/);
     await page.reload();
@@ -413,7 +413,7 @@ test("a saved result remains visible while its detail request is pending", async
         buffer: Buffer.from(gpx("fixture")),
       });
     await page
-      .getByRole("button", { name: "Save course", exact: true })
+      .getByRole("button", { name: "Save planned route", exact: true })
       .click();
     await expect(page).toHaveURL(new RegExp(course.id));
     await expect(
@@ -479,7 +479,7 @@ test("a failed save keeps the preview and retries without reloading", async ({
     buffer: Buffer.from(gpx("fixture")),
   });
   const preview = page.getByRole("article", { name: "Course preview" });
-  const save = preview.getByRole("button", { name: "Save course", exact: true });
+  const save = preview.getByRole("button", { name: "Save planned route", exact: true });
   await save.click();
   const alert = page.getByRole("alert");
   await expect(alert).toContainText("Course storage unavailable");
@@ -764,7 +764,7 @@ for (const viewport of [
     const preview = page.getByRole("article", { name: "Course preview" });
     const heading = preview.getByRole("heading", { name: course.name, exact: true });
     await expect(heading).toBeFocused();
-    const save = preview.getByRole("button", { name: "Save course", exact: true });
+    const save = preview.getByRole("button", { name: "Save planned route", exact: true });
     await save.click();
     const saving = page.getByRole("status").filter({ hasText: "Saving your course…" });
     await expect(saving).toBeInViewport({ ratio: 1 });
@@ -773,7 +773,7 @@ for (const viewport of [
     const alert = page.getByRole("alert");
     await expect(alert).toContainText("Course storage unavailable");
     await expect(alert).toContainText(
-      "Your preview is still here. Save course to try again.",
+      "Your preview is still here. Save planned route to try again.",
     );
     await expect(alert).toBeInViewport({ ratio: 1 });
     await expect(save).toBeInViewport({ ratio: 1 });
