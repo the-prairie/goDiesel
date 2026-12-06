@@ -225,7 +225,10 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
   const gradeVolatility =
     bins.slice(1).reduce((sum, bin, index) => sum + Math.abs(bin.gradePct - bins[index].gradePct), 0) /
     Math.max(1, bins.length - 1);
-  const climbDensity = route.elevationGainM === null ? null : route.elevationGainM / route.distanceKm;
+  const climbM = route.elevationGainM;
+  const climbDensity = climbM === null ? null : climbM / route.distanceKm;
+  const verticalRangeM = climbM === null ? null : Math.max(...elevations) - Math.min(...elevations);
+  const rhythm = climbM === null ? null : gradeVolatility;
   const environmental = environmentalPriors[route.activityId] ?? [null, null, null, null, null];
   const environmentalLabels = [
     ["built", "Built texture"],
@@ -252,14 +255,14 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
       },
       {
         label: "Vertical range",
-        value: Math.max(...elevations) - Math.min(...elevations),
-        display: `${Math.round(Math.max(...elevations) - Math.min(...elevations))} m`,
+        value: verticalRangeM,
+        display: verticalRangeM === null ? "Not recorded" : `${Math.round(verticalRangeM)} m`,
         confidence: "derived",
       },
       {
         label: "Rhythm changes",
-        value: gradeVolatility,
-        display: `${fixed(gradeVolatility)} grade points`,
+        value: rhythm,
+        display: rhythm === null ? "Not recorded" : `${fixed(rhythm)} grade points`,
         confidence: "derived",
       },
       {
