@@ -23,7 +23,7 @@ for (const viewport of [
       mimeType: "application/gpx+xml",
       buffer: Buffer.from(gpx(name)),
     });
-    const preview = page.getByRole("article", { name: "Course preview" });
+    const preview = page.getByRole("article", { name: "Planned route preview" });
     await expect(
       preview.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
@@ -33,9 +33,9 @@ for (const viewport of [
       .getByRole("button", { name: "Save planned route", exact: true })
       .click();
     await expect(page).toHaveURL(/#\/courses\/course-/);
-    await expect(preview).toContainText("Saved course");
+    await expect(preview).toContainText("Saved planned route");
     await expect(
-      page.getByRole("region", { name: "Create a course", exact: true }),
+      page.getByRole("region", { name: "Plan a route", exact: true }),
     ).toHaveCount(0);
     await expect(
       preview.getByRole("link", { name: "Open 3D preview" }),
@@ -60,13 +60,13 @@ for (const viewport of [
     // The saved-courses list appears when its load starts; wait for it before
     // waiting for that load to finish.
     await expect(
-      page.getByRole("region", { name: "Saved courses", exact: true }),
+      page.getByRole("region", { name: "Saved planned routes", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Opening your courses…", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Opening your planned routes…", { exact: true })).toHaveCount(0);
     const savedLink = page.getByRole("link", { name: new RegExp(name) });
     while (await savedLink.count() === 0) {
-      await page.getByRole("button", { name: "Load more courses", exact: true }).click();
-      await expect(page.getByText("Loading more courses…", { exact: true })).toHaveCount(0);
+      await page.getByRole("button", { name: "Load more planned routes", exact: true }).click();
+      await expect(page.getByText("Loading more planned routes…", { exact: true })).toHaveCount(0);
     }
     await savedLink.click();
     await expect(
@@ -100,7 +100,7 @@ test("drag and drop imports a GPX and malformed XML stays unsaved", async ({
     .getByLabel("Upload GPX")
     .dispatchEvent("drop", { dataTransfer: transfer });
   await expect(
-    page.getByRole("article", { name: "Course preview" }),
+    page.getByRole("article", { name: "Planned route preview" }),
   ).toBeVisible();
   await page.getByLabel("Upload GPX").setInputFiles({
     name: "bad.gpx",
@@ -162,7 +162,7 @@ for (const [activity, viewport] of [
     await page
       .getByRole("button", { name: "Generate route", exact: true })
       .click();
-    const preview = page.getByRole("article", { name: "Course preview" });
+    const preview = page.getByRole("article", { name: "Planned route preview" });
     await expect(preview).toBeVisible({ timeout: 75_000 });
     await expect(preview.getByLabel("Finder route map")).toHaveAttribute(
       "data-map-status",
@@ -174,7 +174,7 @@ for (const [activity, viewport] of [
       .click();
     await expect(page).toHaveURL(/#\/courses\/course-/);
     await page.reload();
-    await expect(preview).toContainText("Saved course");
+    await expect(preview).toContainText("Saved planned route");
     await expect(preview.getByLabel("Finder route map")).toHaveAttribute(
       "data-map-status",
       "ready",
@@ -333,15 +333,15 @@ for (const viewport of [
     });
     await page.goto("/#/courses");
     const library = page.getByRole("region", {
-      name: "Saved courses",
+      name: "Saved planned routes",
       exact: true,
     });
     await expect(library.getByRole("link")).toHaveCount(24);
     await expect(library.getByRole("heading")).toContainText("24+");
-    await library.getByRole("button", { name: "Load more courses" }).click();
+    await library.getByRole("button", { name: "Load more planned routes" }).click();
     await expect(library.getByRole("link")).toHaveCount(25);
     await expect(
-      library.getByRole("button", { name: "Load more courses" }),
+      library.getByRole("button", { name: "Load more planned routes" }),
     ).toHaveCount(0);
     await mkdir("artifacts/course-storage", { recursive: true });
     await page.screenshot({
@@ -423,11 +423,11 @@ test("a saved result remains visible while its detail request is pending", async
       page.getByRole("button", { name: "Download GPX", exact: true }),
     ).toBeEnabled();
     await expect(
-      page.getByRole("article", { name: "Course preview" }),
-    ).toContainText("Saved course");
+      page.getByRole("article", { name: "Planned route preview" }),
+    ).toContainText("Saved planned route");
     releaseDetail!();
     await expect(
-      page.getByText("Opening your courses…", { exact: true }),
+      page.getByText("Opening your planned routes…", { exact: true }),
     ).toHaveCount(0);
   } finally {
     releaseDetail!();
@@ -478,7 +478,7 @@ test("a failed save keeps the preview and retries without reloading", async ({
     mimeType: "application/gpx+xml",
     buffer: Buffer.from(gpx("fixture")),
   });
-  const preview = page.getByRole("article", { name: "Course preview" });
+  const preview = page.getByRole("article", { name: "Planned route preview" });
   const save = preview.getByRole("button", { name: "Save planned route", exact: true });
   await save.click();
   const alert = page.getByRole("alert");
@@ -494,7 +494,7 @@ test("a failed save keeps the preview and retries without reloading", async ({
   await expect(save).toBeEnabled();
   await save.click();
   await expect(page).toHaveURL(new RegExp(course.id));
-  await expect(preview).toContainText("Saved course");
+  await expect(preview).toContainText("Saved planned route");
   expect(saveAttempts).toBe(2);
 });
 
@@ -521,7 +521,7 @@ for (const width of [1440, 390]) {
     await page.goto(`/#/courses/${course.id}`);
     await page.getByText("Agent access & workspace connection", { exact: true }).click();
     const ownerToken = page.getByLabel("Workspace owner token");
-    const preview = page.getByRole("article", { name: "Course preview" });
+    const preview = page.getByRole("article", { name: "Planned route preview" });
     for (const action of ["Disconnect", "Connect"]) {
       await ownerToken.fill("fixture-owner");
       await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -630,7 +630,7 @@ for (const viewport of [
     ).toBeVisible();
     studio.release();
     const heading = page
-      .getByRole("article", { name: "Course preview" })
+      .getByRole("article", { name: "Planned route preview" })
       .getByRole("heading", { name: generatedCourse.name, exact: true });
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport({ ratio: 1 });
@@ -690,13 +690,13 @@ test("the preview arriving does not move a desktop page where both columns are v
   });
   studio.release();
   const heading = page
-    .getByRole("article", { name: "Course preview" })
+    .getByRole("article", { name: "Planned route preview" })
     .getByRole("heading", { name: generatedCourse.name, exact: true });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });
   await expect(submit).toHaveText("Generate route");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Create a course" }),
+    page.getByRole("heading", { level: 1, name: "Plan a route" }),
   ).toBeVisible();
   expect(Math.abs((await submit.boundingBox())!.y - before)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
@@ -761,12 +761,12 @@ for (const viewport of [
       mimeType: "application/gpx+xml",
       buffer: Buffer.from(gpx("fixture")),
     });
-    const preview = page.getByRole("article", { name: "Course preview" });
+    const preview = page.getByRole("article", { name: "Planned route preview" });
     const heading = preview.getByRole("heading", { name: course.name, exact: true });
     await expect(heading).toBeFocused();
     const save = preview.getByRole("button", { name: "Save planned route", exact: true });
     await save.click();
-    const saving = page.getByRole("status").filter({ hasText: "Saving your course…" });
+    const saving = page.getByRole("status").filter({ hasText: "Saving your planned route…" });
     await expect(saving).toBeInViewport({ ratio: 1 });
     await expect.poll(() => saveAttempts).toBe(1);
     releaseSave();
@@ -783,8 +783,8 @@ for (const viewport of [
     await expect.poll(() => saveAttempts).toBe(2);
     releaseSave();
     await expect(page).toHaveURL(new RegExp(course.id));
-    await expect(preview).toContainText("Saved course");
-    await expect(preview.getByText("Saved course", { exact: true })).toBeInViewport();
+    await expect(preview).toContainText("Saved planned route");
+    await expect(preview.getByText("Saved planned route", { exact: true })).toBeInViewport();
     await expect(heading).toBeInViewport({ ratio: 1 });
     expect(saveAttempts).toBe(2);
     expect(
@@ -846,7 +846,7 @@ test("Generate route says what it is waiting for, one reason at a time", async (
   studio.release();
   await expect(
     page
-      .getByRole("article", { name: "Course preview" })
+      .getByRole("article", { name: "Planned route preview" })
       .getByRole("heading", { name: generatedCourse.name, exact: true }),
   ).toBeFocused();
 });
