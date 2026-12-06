@@ -30,7 +30,7 @@ import { singleRouteMicrosite } from "@/app/single-route-microsite";
 import { findRouteBySlug } from "@/data/routes";
 import { routeLibraryReturnPath } from "@/data/route-library-return";
 import { useRouteDetail, type RouteDetailState } from "@/data/use-route-detail";
-import { climbLabel, recordedClimbM, type QuestRoute } from "@/domain/route";
+import { climbLabel, type QuestRoute } from "@/domain/route";
 import { useIsMobile } from "@/ui/use-mobile";
 import { cn } from "@/ui/utils";
 import {
@@ -380,7 +380,7 @@ function RouteMargin({
                 />
                 <LeafMetric
                   label="Climb"
-                  value={recordedClimbM(route) === null ? "Not recorded" : `${route.elevationGainM.toLocaleString()} m`}
+                  value={route.elevationGainM === null ? "Not recorded" : `${route.elevationGainM.toLocaleString()} m`}
                 />
                 <LeafMetric label="Activity" value={route.type} />
                 <LeafMetric

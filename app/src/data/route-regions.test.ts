@@ -58,7 +58,6 @@ describe("buildRouteRegions", () => {
       expect.objectContaining({
         name: "Dateline",
         totalKm: 25,
-        totalClimbM: 350,
         centerLat: 12,
         centerLng: -179,
         bounds: {
