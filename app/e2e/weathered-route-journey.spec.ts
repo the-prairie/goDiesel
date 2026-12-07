@@ -63,7 +63,7 @@ async function installJourneyReplayEngine(page: Page) {
   });
 }
 
-test("Atlas selection becomes a Retrace, then restores its place", async ({
+test("Atlas selection becomes a Replay, then restores its place", async ({
   page,
 }) => {
   test.setTimeout(60_000);

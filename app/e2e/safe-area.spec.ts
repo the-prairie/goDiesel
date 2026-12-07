@@ -307,7 +307,7 @@ for (const orientation of BOTH) {
 
     for (const [path, heading] of [
       ["/#/routes", "Places worth returning to."],
-      ["/#/courses", "Create a course"],
+      ["/#/courses", "Plan a route"],
       ["/#/nope", "There’s nothing at this address."],
       ["/#/admin", undefined],
     ] as const) {
