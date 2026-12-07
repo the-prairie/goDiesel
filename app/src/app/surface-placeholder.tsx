@@ -28,7 +28,7 @@ const SURFACE_COPY: Record<Surface, { title: string; status: string }> = {
   route: { title: "Route guide", status: "Loading route details." },
   replay: { title: "Replay", status: "Opening Replay…" },
   courses: { title: "Plan a route", status: "Opening route planning…" },
-  "course-preview": { title: "Course preview", status: "Opening the course preview…" },
+  "course-preview": { title: "Planned route preview", status: "Opening the planned route preview…" },
   admin: { title: "Admin", status: "Opening Admin…" },
   lab: { title: "Lab", status: "Opening the lab…" },
   missing: { title: "Page not found", status: "Opening goDiesel…" },

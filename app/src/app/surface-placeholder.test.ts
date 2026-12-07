@@ -21,6 +21,8 @@ describe("surface placeholder", () => {
 
   it("titles the document with the surface and the product name", () => {
     expect(surfaceDocumentTitle("atlas")).toBe("Atlas · goDiesel");
+    expect(surfaceDocumentTitle("course-preview")).toBe("Planned route preview · goDiesel");
+    expect(surfaceStatus("course-preview")).toBe("Opening the planned route preview…");
     expect(surfaceDocumentTitle("missing")).toBe("Page not found · goDiesel");
     expect(surfaceDocumentTitle(undefined)).toBe("goDiesel");
   });
