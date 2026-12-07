@@ -113,8 +113,14 @@ for (const viewport of [
     await expect(canvas).toHaveAttribute("data-heat-lines", "66", {
       timeout: 15_000,
     });
-    const initialPixels = await canvasStats(page);
-    expect(initialPixels.nonBackground).toBeGreaterThan(500);
+    // data-heat-lines is written when the viewer attaches, before imagery, route
+    // threads or the camera flight, and even a ready world can sample blank
+    // until the software-GL frame lands. Wait for ready, then for real pixels.
+    await expect(page.locator('[data-atlas-engine="cesium"][data-atlas-status]'))
+      .toHaveAttribute("data-atlas-status", "ready");
+    await expect
+      .poll(async () => (await canvasStats(page)).nonBackground, { timeout: 30_000 })
+      .toBeGreaterThan(500);
     if (viewport.name === "desktop") {
       await expect(canvas).toHaveAttribute("data-atlas-engine", "cesium");
 
