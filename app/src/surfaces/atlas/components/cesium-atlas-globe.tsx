@@ -161,7 +161,7 @@ export const CesiumAtlasGlobe = forwardRef<
               : "global"
       }
       className={cn(
-        "relative min-h-[520px] overflow-hidden rounded-none border-0 bg-[#02070a]",
+        "relative min-h-[520px] overflow-hidden rounded-none border-0 bg-atlas-ground",
         className,
       )}
     >

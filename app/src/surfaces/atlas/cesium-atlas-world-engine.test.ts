@@ -4,6 +4,7 @@ import {
   Cesium3DTileset,
   Event as CesiumEvent,
   TileMapServiceImageryProvider,
+  type Color,
 } from "cesium";
 
 import {
@@ -400,6 +401,9 @@ function mountHarness({
   });
   const container = { clientWidth: 1280, clientHeight: 720, replaceChildren: vi.fn() };
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("getComputedStyle", () => ({
+    getPropertyValue: (name: string) => (name === "--atlas-ground" ? " #130c0a" : ""),
+  }));
   vi.stubGlobal("HTMLElement", class {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const onStatus = vi.fn();
@@ -407,7 +411,7 @@ function mountHarness({
   const viewer = () => viewers.at(-1) as unknown as {
     destroy: ReturnType<typeof vi.fn>;
     useDefaultRenderLoop: boolean;
-    scene: { renderError: CesiumEvent };
+    scene: { renderError: CesiumEvent; backgroundColor?: Color };
     camera: { changed: CesiumEvent; setView: ReturnType<typeof vi.fn> };
   } | undefined;
   return {
@@ -496,6 +500,8 @@ describe("CesiumAtlasWorldEngine mount lifecycle (characterization)", () => {
     expect(h.globalFlights[0].duration).toBe(0.6);
     expect(h.values.cameraState).toBe("transitioning");
     expect(mounted).toBe(false);
+    // Space behind the globe is the --atlas-ground token, not pure black.
+    expect(h.viewer()!.scene.backgroundColor!.toCssHexString()).toBe("#130c0a");
 
     h.globalFlights[0].complete!();
     await flushMicrotasks();

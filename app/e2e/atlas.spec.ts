@@ -89,8 +89,9 @@ async function canvasStats(page: Page) {
   for (let index = 0; index < pixels.length; index += stride) {
     const value = pixels[index] + pixels[index + 1] + pixels[index + 2];
     const backgroundDistance =
-      Math.abs(pixels[index] - 2) +
-      Math.abs(pixels[index + 1] - 7) +
+      // --atlas-ground, #130c0a.
+      Math.abs(pixels[index] - 19) +
+      Math.abs(pixels[index + 1] - 12) +
       Math.abs(pixels[index + 2] - 10);
     if (backgroundDistance > 24) nonBackground += 1;
     checksum = (checksum + value * (index + 1)) % 2_147_483_647;
