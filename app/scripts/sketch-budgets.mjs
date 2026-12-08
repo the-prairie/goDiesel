@@ -11,6 +11,11 @@ export const LAB_BUCKETS = [
     match: /^sketch-(world-page|edge-worker|reveal)-[\w-]+\.js$/,
     kib: 84,
   },
+  // Parts of the world that are not needed to open it, each loaded when it is
+  // first wanted (2026-12-07). They share no code with the opening chunks, so
+  // none of them adds a request at opening.
+  { id: "sketch-street", label: "Street's camera (loads when a route is chosen)", match: /^sketch-street-camera-[\w-]+\.js$/, kib: 2 },
+  { id: "sketch-handover", label: "the retired hand-over's wiring (?real=1)", match: /^sketch-handover-host-[\w-]+\.js$/, kib: 7 },
   { id: "sketch-real-view", label: "the real-city view (?real=1, zoomed into a covered city)", match: /^sketch-real-view-[\w-]+\.js$/, kib: 9 },
   { id: "sketch-real-page", label: "the retired ink hand-over page (its own lab route)", match: /^sketch-real-page-[\w-]+\.js$/, kib: 4 },
   { id: "moments-world", label: "planted moments with the world (catalog, hand-over, layer and marker)", match: /^moment-(catalog|handover|layer)-[\w-]+\.js$/, kib: 15 },

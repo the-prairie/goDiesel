@@ -6,6 +6,8 @@ const built = [
   "sketch-world-page-AbC123xy.js",
   "sketch-edge-worker-Def456gh.js",
   "sketch-reveal-Ghi789jk.js",
+  "sketch-street-camera-Kkk111kk.js",
+  "sketch-handover-host-Lll222ll.js",
   "sketch-real-view-Jkl012mn.js",
   "sketch-real-page-Mno345pq.js",
   "moment-catalog-Pqr678st.js",
@@ -23,6 +25,9 @@ describe("the sketch world's and moments' budgets, by when they load", () => {
     expect(unassigned).toEqual([]);
     expect(ambiguous).toEqual([]);
     expect(buckets.get("sketch-opening")).toEqual(["sketch-world-page-AbC123xy.js", "sketch-edge-worker-Def456gh.js", "sketch-reveal-Ghi789jk.js"]);
+    // What loads later is budgeted on its own, never counted as the opening.
+    expect(buckets.get("sketch-street")).toEqual(["sketch-street-camera-Kkk111kk.js"]);
+    expect(buckets.get("sketch-handover")).toEqual(["sketch-handover-host-Lll222ll.js"]);
     expect(buckets.get("moment-scene")).toEqual(["moment-tv-wall-Yza567bc.js"]);
     expect([...buckets.values()].flat()).not.toContain("index-Zzz999zz.js");
   });

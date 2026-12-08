@@ -3,7 +3,7 @@
 // (same centre, heading, tilt and field of view, at its range), so when the
 // drawn city gives way to Google's the view does not jump.
 
-import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera-match";
+import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera";
 
 export interface ReplayPose {
   center: { lat: number; lng: number };

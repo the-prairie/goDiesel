@@ -3,6 +3,14 @@
 
 import { metresBetween, type LngLat } from "@/labs/sketch/sketch-reveal";
 
+/**
+ * MapLibre's vertical field of view, in degrees. Kept here, with the page's
+ * own cameras, so the parts of the world that load later (Street's camera,
+ * the hand-over's camera match) are handed it and share no code with the
+ * opening bundle.
+ */
+export const MAPLIBRE_FOV_DEG = 36.86989764584402;
+
 export interface SketchCamera {
   center: LngLat;
   zoom: number;

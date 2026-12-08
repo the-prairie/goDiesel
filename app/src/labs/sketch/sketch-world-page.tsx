@@ -15,8 +15,7 @@ import { OverlandJump, type TownJumpCover } from "@/labs/overland/overland-jump"
 import { initialOverlandJumpState, townCover, type TownCover } from "@/labs/overland/overland-jump-state";
 import { usePhone } from "@/labs/overland/overland-ui";
 import { applySketchStyle } from "@/labs/sketch/sketch-apply";
-import { cityView, regionView, routeStartView, type SketchCamera } from "@/labs/sketch/sketch-camera";
-import { streetCamera } from "@/labs/sketch/sketch-street-camera";
+import { MAPLIBRE_FOV_DEG, cityView, regionView, routeStartView, streetView, type SketchCamera } from "@/labs/sketch/sketch-camera";
 import { atlasFromRoute, crumbsOf, initialAtlasState, reduceAtlas, type AtlasState } from "@/labs/sketch/sketch-atlas-state";
 import { atlasRoutes, groupPlaces, placeFor, withOwnerPlace } from "@/labs/sketch/sketch-places";
 import { createEdgeLayer } from "@/labs/sketch/sketch-edge-layer";
@@ -26,8 +25,7 @@ import { REVEAL_LAYERS } from "@/labs/sketch/sketch-tile";
 import { REVEAL_RADIUS_M, exploredRoutes, withTracks, type ExploredRoute, type RevealMode } from "@/labs/sketch/sketch-reveal";
 import { sketchStyle } from "@/labs/sketch/sketch-style";
 import { googleWarmKey, readDataSaving, shouldWarmGoogle, warmGoogle } from "@/labs/sketch/sketch-warmup";
-import { HANDOVER_FADE_MS, useSketchHandover } from "@/labs/sketch/use-sketch-handover";
-import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera-match";
+import { HANDOVER_FADE_MS, HANDOVER_OFF, type SketchHandover } from "@/labs/sketch/sketch-handover-off";
 import { fovAlongFlight, mapCameraForReplay } from "@/labs/sketch/sketch-jump-camera";
 import type { QuestRoute } from "@/domain/route";
 import { googleRouteCameraPose, initialGoogleRouteNavigatorState } from "@/surfaces/replay/playback/route-navigator-controller";
@@ -52,6 +50,12 @@ void loadMaplibre().catch(() => undefined);
 
 // Planted moments live in their own chunk, loaded once the map is up.
 const MomentLayer = lazy(() => import("@/labs/sketch/moment-layer"));
+
+// Not needed to open the world, so not in its bundle (the opening budget):
+// the retired hand-over's wiring loads only with the lab switch `real=1`,
+// and Street's camera when a route is chosen, before Street can be pressed.
+const SketchHandoverHost = lazy(() => import("@/labs/sketch/sketch-handover-host"));
+const loadStreetCamera = () => import("@/labs/sketch/sketch-street-camera");
 
 // Every place she has run: her countries, their places and her routes there,
 // from the bundled route summaries (ADR-0004); full tracks load per place.
@@ -151,17 +155,11 @@ function SketchWorld({ realmSlug }: { realmSlug?: string }) {
   const cover = realmSlug ? jumpCoverState : townCover(initialOverlandJumpState());
   const revealRef = useRef(options.reveal);
   const realLayerRef = useRef<HTMLDivElement>(null);
-  const handover = useSketchHandover({
-    mapRef,
-    layerRef: realLayerRef,
-    mapReady: state.phase === "ready" || state.phase === "degraded",
-    enabled: options.realCity,
-    paused: Boolean(realmSlug),
-    explored,
-    reveal: options.reveal,
-    look: options.look,
-    reducedMotion,
-  });
+  // The hand-over as its wiring reports it (see the host at the end of the
+  // page); switched off until `real=1` has asked for the wiring and it is here.
+  const [handover, setHandover] = useState<SketchHandover>(HANDOVER_OFF);
+  const handoverAsked = useRef(false);
+  if (options.realCity) handoverAsked.current = true;
   // Wait 2 (S24): choosing a route warms Google's 3D renderer code, so the
   // dive overlaps it and the 3D tiles can start as soon as the jump mounts.
   const mapUp = state.phase === "ready" || state.phase === "degraded";
@@ -170,6 +168,8 @@ function SketchWorld({ realmSlug }: { realmSlug?: string }) {
   // not on Jump in. About six building tiles, once per route; none with
   // Save-Data or reduced data, when the dive still asks for them as it starts.
   useEffect(() => {
+    // Street appears once a route is chosen: its camera is fetched now, not on the press.
+    if (chosen) void loadStreetCamera().catch(() => undefined);
     const key = googleWarmKey();
     const saving = readDataSaving();
     if (shouldWarmGoogle({ chosen, realmOpen: Boolean(realmSlug), mapReady: mapUp, hasKey: Boolean(key), ...saving })) void warmGoogle(key);
@@ -446,19 +446,21 @@ function SketchWorld({ realmSlug }: { realmSlug?: string }) {
    * land with her face against a wall.
    */
   const streetFor = async (line: readonly [number, number][]) => {
+    const { streetCamera } = await loadStreetCamera();
     const edges = edgesRef.current;
     const height = mapRef.current?.getCanvas().clientHeight ?? window.innerHeight;
-    if (!edges) return streetCamera(line, () => 0, { height });
-    const first = streetCamera(line, () => 0, { height });
+    const viewport = { height, fovDeg: MAPLIBRE_FOV_DEG };
+    if (!edges) return streetCamera(line, () => 0, viewport, streetView(line));
+    const first = streetCamera(line, () => 0, viewport, streetView(line));
     edges.prefetchView({ ...first, fovDeg: MAPLIBRE_FOV_DEG, height });
     const until = performance.now() + 2500;
     while (!edges.tileMade(first.center[0], first.center[1]) && performance.now() < until) await new Promise((resolve) => setTimeout(resolve, 100));
-    return streetCamera(line, (lng, lat) => edges.roofUnder(lng, lat)?.top ?? 0, { height });
+    return streetCamera(line, (lng, lat) => edges.roofUnder(lng, lat)?.top ?? 0, viewport, streetView(line));
   };
   const goTo = (level: "world" | "country" | "place" | "street") => {
     if (level === "street") {
       const line = chosen ? (exploredRef.current.find((route) => route.slug === chosen)?.line ?? lineOf(chosen)) : undefined;
-      if (line) void streetFor(line).then((camera) => move(camera, 2400));
+      if (line) void streetFor(line).then((camera) => move(camera, 2400)).catch(() => undefined);
       return;
     }
     if (level !== "place" || (atlas.phase === "place" && atlas.route)) setParam("route", null);
@@ -741,6 +743,11 @@ function SketchWorld({ realmSlug }: { realmSlug?: string }) {
         ) : null}
       </div>
 
+      {handoverAsked.current ? (
+        <Suspense fallback={null}>
+          <SketchHandoverHost enabled={options.realCity} explored={explored} fadeMs={HANDOVER_FADE_MS} layerRef={realLayerRef} look={options.look} mapFovDeg={MAPLIBRE_FOV_DEG} mapReady={mapUp} mapRef={mapRef} onHandover={setHandover} paused={Boolean(realmSlug)} reducedMotion={reducedMotion} reveal={options.reveal} />
+        </Suspense>
+      ) : null}
       {mapUp && mapRef.current ? (
         <Suspense fallback={null}>
           <MomentLayer map={mapRef.current} move={move} onOpenChange={setMomentOpen} reducedMotion={reducedMotion} review={options.review} />

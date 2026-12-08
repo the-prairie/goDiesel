@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { MAPLIBRE_FOV_DEG, matchCamera } from "@/labs/sketch/sketch-camera-match";
+import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera";
+import { matchCamera } from "@/labs/sketch/sketch-camera-match";
 
-const kyoto = { center: [135.7737, 34.9948] as [number, number], groundEllipsoidM: 90 };
+const kyoto = { center: [135.7737, 34.9948] as [number, number], groundEllipsoidM: 90, mapFovDeg: MAPLIBRE_FOV_DEG };
 
 describe("matchCamera (MapLibre view -> Cesium camera)", () => {
   it("looking straight down, stands above the centre at the height MapLibre's view implies", () => {

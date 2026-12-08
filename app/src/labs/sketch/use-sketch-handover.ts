@@ -10,12 +10,10 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { coverageAt } from "@/data/photoreal-coverage";
 import { matchCamera } from "@/labs/sketch/sketch-camera-match";
 import { FIRST_VIEW_TIMEOUT_MS, START_TIMEOUT_MS, eligibility, initialHandoverState, reduceHandover, type HandoverEvent } from "@/labs/sketch/sketch-handover-state";
+import type { SketchHandover } from "@/labs/sketch/sketch-handover-off";
 import type { SketchLook } from "@/labs/sketch/sketch-options";
 import type { RealSketchFactory, RealSketchView } from "@/labs/sketch/sketch-real-view";
 import { REVEAL_RADIUS_M, lineBoxes, linesNearTile, type ExploredRoute, type RevealMode } from "@/labs/sketch/sketch-reveal";
-
-/** How long the real city takes to fade in or out. */
-export const HANDOVER_FADE_MS = 700;
 
 const PAPER: Record<SketchLook, [number, number, number]> = { line: [0.984, 0.984, 0.973], pencil: [0.961, 0.949, 0.918] };
 const INK: Record<SketchLook, [number, number, number]> = { line: [0.114, 0.114, 0.122], pencil: [0.27, 0.267, 0.247] };
@@ -53,6 +51,8 @@ export function useSketchHandover({
   reveal,
   look,
   reducedMotion,
+  fadeMs,
+  mapFovDeg,
 }: {
   mapRef: RefObject<MapLibreMap | null>;
   /** Where the real city is drawn: over the map, under the page's keys. */
@@ -66,7 +66,11 @@ export function useSketchHandover({
   reveal: RevealMode;
   look: SketchLook;
   reducedMotion: boolean;
-}) {
+  /** How long the real city takes to fade in or out (HANDOVER_FADE_MS: the page's CSS fade runs as long). */
+  fadeMs: number;
+  /** MapLibre's vertical field of view (MAPLIBRE_FOV_DEG), for the camera match. */
+  mapFovDeg: number;
+}): SketchHandover {
   const [state, dispatch] = useReducer(reduceHandover, undefined, initialHandoverState);
   const viewRef = useRef<RealSketchView | null>(null);
   const pausedRef = useRef(paused);
@@ -90,10 +94,11 @@ export function useSketchHandover({
         bearing: map.getBearing(),
         width: canvas.clientWidth,
         height: canvas.clientHeight,
+        mapFovDeg,
         groundEllipsoidM: city?.groundEllipsoidM ?? 0,
       }),
     );
-  }, [mapRef]);
+  }, [mapFovDeg, mapRef]);
 
   // Watch the camera.
   useEffect(() => {
@@ -185,9 +190,9 @@ export function useSketchHandover({
   useEffect(() => {
     if (state.phase !== "fadingIn" && state.phase !== "fadingOut") return;
     const id = state.loadId;
-    const timer = window.setTimeout(() => send({ type: "fadeFinished", loadId: id }), reducedMotion ? 0 : HANDOVER_FADE_MS);
+    const timer = window.setTimeout(() => send({ type: "fadeFinished", loadId: id }), reducedMotion ? 0 : fadeMs);
     return () => window.clearTimeout(timer);
-  }, [reducedMotion, send, state]);
+  }, [fadeMs, reducedMotion, send, state]);
 
   // Tear down: back on the drawn city, nothing of the real one stays.
   useEffect(() => {

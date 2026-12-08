@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { eyeOf, streetCamera } from "@/labs/sketch/sketch-street-camera";
+import { MAPLIBRE_FOV_DEG, streetView } from "@/labs/sketch/sketch-camera";
+import { eyeOf, streetCamera as streetCameraFrom } from "@/labs/sketch/sketch-street-camera";
 import type { LngLat } from "@/labs/sketch/sketch-reveal";
 
 // A straight run heading north from (135, 35), 400 m long.
 const north: LngLat[] = Array.from({ length: 41 }, (_, i) => [135, 35 + (i * 10) / 110540]);
-const viewport = { height: 874 };
+const viewport = { height: 874, fovDeg: MAPLIBRE_FOV_DEG };
+// As the page calls it: the view Street always had is tried first.
+const streetCamera = (line: LngLat[], heightAt: (lng: number, lat: number) => number, view: typeof viewport) => streetCameraFrom(line, heightAt, view, streetView(line));
 const metresNorth = (lat: number) => (lat - 35) * 110540;
 const metresEast = (lng: number) => (lng - 135) * 111320 * Math.cos((35 * Math.PI) / 180);
 

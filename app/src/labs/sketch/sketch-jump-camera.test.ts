@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera-match";
+import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera";
 import { fovAlongFlight, mapCameraForReplay } from "@/labs/sketch/sketch-jump-camera";
 
 const pose = { center: { lat: 35, lng: 135.77 }, headingDeg: 300, tiltDeg: 52, rangeM: 420, fovDeg: 54 };

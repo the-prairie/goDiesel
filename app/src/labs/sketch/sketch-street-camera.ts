@@ -1,22 +1,25 @@
-import { MAPLIBRE_FOV_DEG } from "@/labs/sketch/sketch-camera-match";
-import { streetView, type SketchCamera } from "@/labs/sketch/sketch-camera";
+import type { SketchCamera } from "@/labs/sketch/sketch-camera";
 import { metresBetween, type LngLat } from "@/labs/sketch/sketch-reveal";
 
 // The Street view: the view it always had (low at the route's start, looking
 // along it) wherever that is open; where a building would stand in her face,
 // further along the first stretch or higher. Pure: the drawn buildings' heights come in as
-// `heightAt` (metres, 0 for open ground).
+// `heightAt` (metres, 0 for open ground). It loads when a route is chosen, not
+// with the world, so it imports no code from the opening bundle: the view it
+// always had (`streetView`) and MapLibre's field of view are handed to it.
 
 type HeightAt = (lng: number, lat: number) => number;
+/** The map's height on screen and MapLibre's vertical field of view (MAPLIBRE_FOV_DEG). */
+type Viewport = { height: number; fovDeg: number };
 
 const M_LAT = 110540;
 const mLng = (lat: number) => 111320 * Math.cos((lat * Math.PI) / 180);
 
 /** Where MapLibre's eye stands for a camera: behind the centre along the bearing, high by the pitch. */
-export function eyeOf(camera: Pick<SketchCamera, "center" | "zoom" | "pitch" | "bearing">, viewport: { height: number }) {
+export function eyeOf(camera: Pick<SketchCamera, "center" | "zoom" | "pitch" | "bearing">, viewport: Viewport) {
   const [lng, lat] = camera.center;
   const metresPerPixel = (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** camera.zoom);
-  const distance = ((0.5 * viewport.height) / Math.tan((MAPLIBRE_FOV_DEG * Math.PI) / 360)) * metresPerPixel;
+  const distance = ((0.5 * viewport.height) / Math.tan((viewport.fovDeg * Math.PI) / 360)) * metresPerPixel;
   const pitch = (camera.pitch * Math.PI) / 180;
   const back = distance * Math.sin(pitch);
   const bearing = (camera.bearing * Math.PI) / 180;
@@ -58,7 +61,7 @@ function along(line: readonly LngLat[], metres: number): { at: LngLat; bearing: 
  * an ordinary street they meet the buildings that line it further on, which
  * is what a street looks like.
  */
-function blocked(camera: SketchCamera, heightAt: HeightAt, viewport: { height: number }) {
+function blocked(camera: SketchCamera, heightAt: HeightAt, viewport: Viewport) {
   const eye = eyeOf(camera, viewport);
   if (heightAt(eye.lng, eye.lat) >= eye.heightM) return 99;
   let score = 0;
@@ -84,12 +87,13 @@ const VIEWS = [
   { zoom: 17.1, pitch: 52 },
 ];
 
-export function streetCamera(line: readonly LngLat[], heightAt: HeightAt, viewport: { height: number }): SketchCamera {
+/** `first` is the view Street always had (`streetView(line)`): kept wherever it is open. */
+export function streetCamera(line: readonly LngLat[], heightAt: HeightAt, viewport: Viewport, first: SketchCamera): SketchCamera {
   const order: [number, number][] = [];
   for (const [views, distances] of [[[0, 1, 2], [40, 90]], [[0, 1, 2], [160]], [[3], [40, 90, 160]], [[0, 1, 2, 3], [250]]] as const)
     for (const view of views) for (const metres of distances) order.push([view, metres]);
   const cameras: SketchCamera[] = [
-    streetView(line),
+    first,
     ...order.map(([view, metres]) => {
       const { at, bearing } = along(line, metres);
       return { center: at, bearing, ...VIEWS[view] } satisfies SketchCamera;
