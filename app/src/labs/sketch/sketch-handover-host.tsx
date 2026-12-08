@@ -13,5 +13,9 @@ export default function SketchHandoverHost({ onHandover, ...inputs }: Inputs & {
   const handover = useSketchHandover(inputs);
   // Before the browser paints, so the page never shows a frame with the hand-over one step behind.
   useLayoutEffect(() => onHandover(handover), [handover.state, handover.flood, onHandover]);
-  return null;
+  // Draws nothing. An empty fragment, not `null`, on purpose: a chunk that uses
+  // React but draws nothing makes the bundler split React from its JSX runtime
+  // for the whole app (measured 2026-12-07: the initial shell grows 0.4 KiB and
+  // every chunk's imports change). With this the rest of the app builds as before.
+  return <></>;
 }
