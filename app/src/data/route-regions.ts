@@ -9,7 +9,6 @@ export interface RouteRegion {
   name: string;
   routes: RouteSummary[];
   totalKm: number;
-  totalClimbM: number;
   bounds: GeographicBounds | null;
   centerLat: number;
   centerLng: number;
@@ -29,12 +28,10 @@ export function buildRouteRegions(routes: RouteSummary[]): RouteRegion[] {
           name: route.region,
           routes: [],
           totalKm: 0,
-          totalClimbM: 0,
         });
 
       current.routes.push(route);
       current.totalKm += route.distanceKm;
-      current.totalClimbM += route.elevationGainM;
 
       return regions;
     }, {}),

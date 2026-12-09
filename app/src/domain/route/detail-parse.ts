@@ -293,9 +293,8 @@ function validatedDetailFields(
     distanceKm: requiredNumberField(input, "distance_km", { min: 0 }),
     elevationGainM:
       elevationStatus === "unavailable"
-        ? 0
+        ? null
         : requiredNumberField(input, "elevation_gain_m", { min: 0 }),
-    elevationStatus,
     type: requiredStringField(input, "type", false),
     description: requiredStringField(input, "description"),
     completionRule: requiredStringField(input, "completion_rule"),

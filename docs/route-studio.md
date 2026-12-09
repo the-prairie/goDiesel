@@ -1,5 +1,11 @@
 # Route Studio API and agent CLI
 
+> **Historical name.** "Route Studio" is a retired product word. The product
+> calls this the course workspace at `/courses`, where the owner plans a route,
+> and a saved course is a **planned route** (button: **Save planned route**). It
+> is a tool, not one of the five surfaces. See `CONTEXT.md`. The API, CLI, and
+> behaviour below still describe the current code; only the name is historical.
+
 Route Studio creates planned courses for running, walking, and cycling. Courses can come from GPX files or ORS loops with mapped preference scoring. They are separate from completed Strava activities. Generated courses do not contain recorded elapsed time or pace.
 
 Use the Courses workspace from Routes. Local examples require a running Vite server. Hosted access requires the workspace owner token; the ORS API key stays on the server.

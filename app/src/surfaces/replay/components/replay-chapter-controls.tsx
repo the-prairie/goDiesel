@@ -171,7 +171,7 @@ export function ReplayChapterControls({
             ))}
           </div>
           {model.moments.length === 0 ? <p className="replay-chapter-explanation">No distinct elevation moments in the recorded samples.</p> : null}
-          <p className="replay-chapter-provenance">{model.chapters.some(chapter => chapter.story) ? <>Map-based route story. Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>, ODbL. </> : "Chapters divide route distance. "}Moments and climb are derived from recorded elevation. Gaps remain visible.</p>
+          <p className="replay-chapter-provenance">{model.chapters.some(chapter => chapter.story) ? <>Place chapters from OpenStreetMap. Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>, ODbL. </> : "Chapters divide route distance. "}Moments and climb are derived from recorded elevation. Gaps remain visible.</p>
         </div>
       ) : null}
 

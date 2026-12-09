@@ -40,12 +40,12 @@ import {
 } from "./course-workspace-state";
 
 const progressCopy: Record<CourseOperation, string> = {
-  load: "Opening your courses…",
-  listMore: "Loading more courses…",
+  load: "Opening your planned routes…",
+  listMore: "Loading more planned routes…",
   generate:
     "Comparing loops and mapped features. This can take up to 45 seconds…",
   import: "Reading your GPX…",
-  save: "Saving your course…",
+  save: "Saving your planned route…",
 };
 /** Bottom-nav clearance for an element scrolled into view on a phone. */
 const scrollMargins =
@@ -267,7 +267,7 @@ export function CoursePage() {
         <Button asChild variant="ghost">
           <Link to={courseId ? "/courses" : "/routes"}>
             <ArrowLeft />
-            {courseId ? "Your courses" : "Your collection"}
+            {courseId ? "Your planned routes" : "Your collection"}
           </Link>
         </Button>
         {state.view.kind !== "empty" ? (
@@ -288,12 +288,12 @@ export function CoursePage() {
       </div>
       {state.view.kind !== "saved" ? (
         <PageTitle
-          eyebrow="Route studio"
-          title="Create a course"
+          eyebrow="Planned routes"
+          title="Plan a route"
           copy="Plan a loop or import a GPX. Preview it in 3D and take it to your watch."
         />
       ) : (
-        <h1 className="sr-only">Route studio</h1>
+        <h1 className="sr-only">Plan a route</h1>
       )}
       {place === "top" ? notice : null}
       <div
@@ -357,7 +357,7 @@ export function CoursePage() {
             Agents use the same route workspace through{" "}
             <code>/api/courses</code>. The repository includes a CLI and request
             examples in <code>docs/route-studio.md</code>. An agent can generate
-            or upload a course and return a link to open it here.
+            or upload a planned route and return a link to open it here.
           </p>
           <p>
             On a hosted workspace, enter the owner token configured by your
@@ -434,7 +434,7 @@ function ProgressNotice({
         <p>{progress.message}</p>
         {recovery === "retrySave" && hasPreview ? (
           <p className="text-sm text-ink-secondary">
-            Your preview is still here. Save course to try again.
+            Your preview is still here. Save planned route to try again.
           </p>
         ) : null}
         {recovery === "reload" ? (
@@ -463,11 +463,11 @@ function SavedCourses({
 }) {
   return (
     <section
-      aria-label="Saved courses"
+      aria-label="Saved planned routes"
       className="min-w-0 border-t border-line pt-6 xl:border-t-0 xl:pt-0"
     >
       <h2 className="text-xl font-semibold">
-        Your courses
+        Your planned routes
         {loading && !courses.length ? null : (
           <span className="text-ink-secondary">
             {" "}
@@ -507,7 +507,7 @@ function SavedCourses({
           disabled={busy}
           onClick={onLoadMore}
         >
-          Load more courses
+          Load more planned routes
         </Button>
       ) : null}
     </section>
@@ -541,10 +541,10 @@ function CoursePreview({
     [course],
   );
   return (
-    <article className="min-w-0 space-y-4" aria-label="Course preview">
+    <article className="min-w-0 space-y-4" aria-label="Planned route preview">
       <div ref={ref} className={`space-y-2 ${scrollMargins}`}>
         <p className="text-xs uppercase tracking-widest text-ink-secondary">
-          {saved ? "Saved course" : "Preview · not saved"}
+          {saved ? "Saved planned route" : "Preview · not saved"}
         </p>
         <h2
           ref={headingRef}
@@ -575,7 +575,7 @@ function CoursePreview({
         ) : (
           <Button onClick={onSave} disabled={busy}>
             <Save />
-            Save course
+            Save planned route
           </Button>
         )}
         <Button
@@ -598,7 +598,7 @@ function CoursePreview({
           ))}
         </ul>
       ) : null}
-      <Disclosure title="About this course">
+      <Disclosure title="About this planned route">
         <p className="text-sm leading-6 text-ink-secondary">
           {course.description}
         </p>
@@ -615,7 +615,7 @@ function CoursePreview({
           </li>
         </ol>
         <p className="mt-3 leading-6 text-ink-secondary">
-          This exports a navigation course. It does not upload an activity or
+          This downloads a GPX file for navigation. It does not upload an activity or
           send directly to the watch.
         </p>
         <a
@@ -678,7 +678,7 @@ function CourseEvidence({ course }: { course: Course }) {
           <ul className="list-disc pl-5">
             {(["parks", "waterfront", "paved", "quietEstimate"] as const).map((key) => <li key={key}>{evidenceLabels[key]}: {formatDistance(evidence[key].knownM)} assessed, {formatDistance(evidence[key].unknownM)} unknown.</li>)}
           </ul>
-          <p>Evidence is saved with this course. Missing map tags and later changes can affect these estimates.</p>
+          <p>Evidence is saved with this planned route. Missing map tags and later changes can affect these estimates.</p>
         </div>
       </Disclosure>
     </section>

@@ -68,7 +68,8 @@ Enforce the boundaries with `app/src/structure.test.ts` rather than convention.
 
 ## Evidence
 
-- `PROPOSED_CODE_FILE_REORGANIZATION_PLAN.md`
+- `PROPOSED_CODE_FILE_REORGANIZATION_PLAN.md` (deleted after the migration
+  landed; read it from Git history)
 - `app/src/structure.test.ts`
 - The migration commits from `refactor(labs)` to
   `test(app): enforce the new structure`, each verified independently.

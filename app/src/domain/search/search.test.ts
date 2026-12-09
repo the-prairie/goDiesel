@@ -6,6 +6,7 @@ import {
 } from "@/data/discovery-provider";
 import { routes } from "@/data/routes";
 import { interpretQuery, distanceBounds } from "./intent";
+import { rankCollection } from "./ranking";
 import type { FinderIntent } from "../planning";
 const base: FinderIntent = {
   place: "",
@@ -145,9 +146,19 @@ describe("Finder hybrid search", () => {
         (c) =>
           c.route.distanceKm >= 10 &&
           c.route.distanceKm <= 15 &&
+          c.route.elevationGainM !== null &&
           c.route.elevationGainM <= 500,
       ),
     ).toBe(true);
+  });
+  it("never lets an unrecorded climb satisfy an explicit climb limit", () => {
+    const recorded = curatedDiscoveryCandidates.find((c) => c.route.elevationGainM !== null)!;
+    const unknown = { ...recorded, id: "unknown-climb", sourceRouteSlug: "unknown-climb", route: { ...recorded.route, slug: "unknown-climb", elevationGainM: null } };
+    const intent = { ...base, activity: "Any" as const, distanceKm: 0, maxElevationM: 100_000 };
+    const slugs = rankCollection([recorded, unknown], intent).map((c) => c.sourceRouteSlug);
+    expect(slugs).toContain(recorded.sourceRouteSlug);
+    expect(slugs).not.toContain("unknown-climb");
+    expect(rankCollection([unknown], { ...intent, maxElevationM: undefined }).map((c) => c.sourceRouteSlug)).toEqual(["unknown-climb"]);
   });
   it("uses the reference route vector for like-my-route searches, excluding that route", () => {
     const i = interpretQuery(

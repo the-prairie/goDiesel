@@ -157,7 +157,7 @@ describe("filterRoutes", () => {
   );
 
   it("never lets an unrecorded climb satisfy an explicit climb filter", () => {
-    const unknown = route({ slug: "unknown-climb", elevationGainM: 0, elevationStatus: "unavailable" });
+    const unknown = route({ slug: "unknown-climb", elevationGainM: null });
 
     expect(filterRoutes([unknown], filters({ climb: "under-250" }))).toEqual([]);
     expect(filterRoutes([unknown], filters({ climb: "all" }))).toEqual([unknown]);
