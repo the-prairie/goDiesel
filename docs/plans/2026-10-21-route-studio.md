@@ -1,5 +1,9 @@
 # Route studio implementation
 
+> **Historical.** This is the completed October 2026 implementation plan, kept
+> as a record. "Route studio" is a retired product word; the current terms are
+> the course workspace and **planned route**. See `CONTEXT.md`.
+
 ## Completion criteria
 
 A person can generate a running, walking, or cycling loop near a chosen place, inspect the actual distance and mapped path, save it, reopen it, and download GPX. A person can upload or drop GPX and use the same preview and save flow. An agent can perform these operations through HTTP or a checked-in CLI. Existing collection routes also offer GPX export. Suunto Race S handoff uses the Suunto app rather than claiming direct watch integration.

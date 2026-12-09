@@ -88,8 +88,7 @@ function commonRouteFields(
     date: stringValue(input.date),
     distanceKm: numberValue(input.distance_km),
     elevationGainM:
-      elevationStatus === "unavailable" ? 0 : numberValue(input.elevation_gain_m),
-    elevationStatus,
+      elevationStatus === "unavailable" ? null : numberValue(input.elevation_gain_m),
     type: stringValue(input.type, "Run"),
     description: stringValue(input.description),
     completionRule: stringValue(input.completion_rule),

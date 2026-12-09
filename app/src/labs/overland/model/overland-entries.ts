@@ -1,5 +1,5 @@
 import { isCompletedRoute } from "@/domain/route/lifecycle";
-import { recordedClimbM, type RouteSummary } from "@/domain/route";
+import type { RouteSummary } from "@/domain/route";
 
 /**
  * One route as the pixel world shows it. Her title and note are carried
@@ -38,7 +38,7 @@ export function buildOverlandEntries(routes: readonly RouteSummary[]): OverlandE
       place: route.region,
       date: route.date,
       km: route.distanceKm,
-      climbM: recordedClimbM(route),
+      climbM: route.elevationGainM,
       kind: /Ride$/.test(route.type) ? "ride" : "run",
     }));
 }

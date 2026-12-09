@@ -1,5 +1,5 @@
 import type { DiscoveryCandidate, FinderIntent } from "../planning";
-import { CLIMB_NOT_RECORDED, recordedClimbM } from "../route";
+import { CLIMB_NOT_RECORDED } from "../route";
 import { distanceBounds } from "./intent";
 import { literalTokens, matchMetadata, routeMetadata, type MetadataField } from "./metadata";
 export interface SearchDocument {
@@ -71,7 +71,7 @@ export function rankCollection(
         r.distanceKm < min ||
         r.distanceKm > max ||
         (intent.maxElevationM != null &&
-          r.elevationGainM > intent.maxElevationM)
+          (r.elevationGainM === null || r.elevationGainM > intent.maxElevationM))
       )
         return [];
       if (
@@ -118,7 +118,7 @@ export function rankCollection(
             ]
           : []),
         `${r.distanceKm.toFixed(1)} km`,
-        recordedClimbM(r) === null
+        r.elevationGainM === null
           ? CLIMB_NOT_RECORDED
           : `${Math.round(r.elevationGainM)} m climbing`,
         r.region,

@@ -1,5 +1,5 @@
 import type { RouteLifecycle } from "@/domain/route/lifecycle";
-import { recordedClimbM, type RouteSummary } from "@/domain/route";
+import { type RouteSummary } from "@/domain/route";
 
 export interface RouteFilters {
   query: string;
@@ -33,7 +33,7 @@ export function filterRoutes(
     if (filters.activity !== "all" && route.type !== filters.activity) return false;
     if (filters.region !== "all" && route.region !== filters.region) return false;
     if (!routeMatchesDistance(route.distanceKm, filters.distance)) return false;
-    if (!routeMatchesClimb(recordedClimbM(route), filters.climb)) return false;
+    if (!routeMatchesClimb(route.elevationGainM, filters.climb)) return false;
     if (filters.vibe !== "all" && route.theme !== filters.vibe) return false;
     return true;
   });

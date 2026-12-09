@@ -124,12 +124,11 @@ export interface RouteSummary {
   date: string;
   distanceKm: number;
   /**
-   * Recorded climb. It is 0, not a measurement, when `elevationStatus` is
-   * `unavailable`; present it through `recordedClimbM` or `climbLabel`.
+   * Recorded climb in metres, or null when the source recorded no elevation
+   * (generated `elevation_status: "unavailable"`). Null is the only way to
+   * say "unknown": narrow on it, or present it through `climbLabel`.
    */
-  elevationGainM: number;
-  /** Set by both parsers. Optional so hand-built routes default to recorded. */
-  elevationStatus?: RouteElevationStatus;
+  elevationGainM: number | null;
   type: RouteActivityType;
   description: string;
   completionRule: string;
@@ -184,17 +183,12 @@ export interface GeneratedQuestRoute {
 
 export const CURATION_FIELDS = curationFields;
 
-type ClimbFields = Pick<RouteSummary, "elevationGainM" | "elevationStatus">;
-
-/** The recorded climb in metres, or null when the source recorded no elevation. */
-export function recordedClimbM(route: ClimbFields): number | null {
-  return route.elevationStatus === "unavailable" ? null : route.elevationGainM;
-}
+type ClimbFields = Pick<RouteSummary, "elevationGainM">;
 
 export const CLIMB_NOT_RECORDED = "Climb not recorded";
 
 /** "1,240 m up", or "Climb not recorded". Never a zero climb for unknown elevation. */
 export function climbLabel(route: ClimbFields, unit = "m up"): string {
-  const climbM = recordedClimbM(route);
+  const climbM = route.elevationGainM;
   return climbM === null ? CLIMB_NOT_RECORDED : `${climbM.toLocaleString()} ${unit}`;
 }

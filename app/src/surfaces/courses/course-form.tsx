@@ -169,9 +169,9 @@ export function CourseForm({
       : "Wait for the current request to finish."
     : generateHint({ query, place, distance, unit });
   return (
-    <section className="min-w-0 space-y-5" aria-label="Create a course">
+    <section className="min-w-0 space-y-5" aria-label="Plan a route">
       <SegmentedControl
-        label="Create a course"
+        label="Plan a route"
         value={mode}
         options={[
           ["generate", "Plan a loop"],
@@ -200,7 +200,7 @@ export function CourseForm({
         }}
       >
         <fieldset disabled={busy} className="min-w-0 space-y-5">
-          <legend className="sr-only">Course preferences</legend>
+          <legend className="sr-only">Route preferences</legend>
           <SegmentedControl
             label="Activity"
             value={activity}

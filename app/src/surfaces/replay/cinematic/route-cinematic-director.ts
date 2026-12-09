@@ -1,4 +1,4 @@
-import { recordedClimbM, type QuestRoute } from "@/domain/route";
+import { type QuestRoute } from "@/domain/route";
 import { bearingDegrees, routeDistanceM, routePathPose } from "@/domain/geometry/route-path";
 
 export type CinematicCut = "feature" | "monumental" | "kinetic" | "intimate";
@@ -110,7 +110,7 @@ function chapterSubtitle(
   shot: Shot,
 ) {
   const distance = route.distanceKm.toFixed(1);
-  const climbM = recordedClimbM(route);
+  const climbM = route.elevationGainM;
   const gain = climbM === null ? null : Math.round(climbM).toLocaleString();
   const relief = Math.round(profile.reliefM).toLocaleString();
   const noun = routeNoun(route);

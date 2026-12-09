@@ -16,7 +16,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/ui/button";
 import { RecordedLightLayer } from "@/surfaces/replay/components/recorded-light-layer";
 import { recordedLightAt } from "@/domain/geometry/recorded-light";
-import { climbLabel, recordedClimbM, type QuestRoute } from "@/domain/route";
+import { climbLabel, type QuestRoute } from "@/domain/route";
 import { CinematicSoundscape } from "@/surfaces/replay/cinematic/cinematic-soundscape";
 import {
   initialCinematicDirectorState,
@@ -47,7 +47,7 @@ function routeLogline(route: QuestRoute) {
       ? route.curation.vibe || route.curation.editorialNote
       : undefined;
   if (curated) return curated;
-  if (profile.character === "mountain" && recordedClimbM(route) !== null) {
+  if (profile.character === "mountain" && route.elevationGainM !== null) {
     return `${route.region} does not give this one away: ${route.distanceKm.toFixed(1)} kilometres, ${route.elevationGainM.toLocaleString()} metres of ascent, and a line that keeps climbing into the horizon.`;
   }
   if (profile.character === "rolling") {
@@ -443,7 +443,7 @@ export function CinematicDirectorStage({
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/62">
                 You have seen the shape of {route.name}. Now meet the real
                 terrain: {route.distanceKm.toFixed(1)} km
-                {recordedClimbM(route) === null
+                {route.elevationGainM === null
                   ? "; climb not recorded."
                   : ` and ${route.elevationGainM.toLocaleString()} m up.`}
               </p>

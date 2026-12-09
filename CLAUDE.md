@@ -26,3 +26,5 @@
 
 - Friends appear by nickname only; no lines from private messages.
 - Every push needs the owner's yes.
+
+Domain words and invariants are in [CONTEXT.md](CONTEXT.md); product direction is in [STRATEGY.md](STRATEGY.md).
