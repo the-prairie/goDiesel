@@ -162,7 +162,10 @@ test("the marker moves only while it is on screen, and holds still with reduced 
   await noPrivateMoments(page);
   await openWorld(page);
   await viewTo(page, STREET);
-  expect(await framesInASecond(page)).toBeGreaterThan(10);
+  // Moving means the map keeps repainting; idle is at most 2 a second. The bar
+  // sits well above idle, not at the runner's speed: a CI runner drawing on the
+  // CPU managed exactly 10 a second at street zoom (2026-12-09).
+  expect(await framesInASecond(page)).toBeGreaterThan(5);
   // Looking somewhere else: once its tiles are in, the map goes back to idle.
   await viewTo(page, { ...STREET, center: [135.74, 35.02] });
   await page.waitForFunction(() => (window as unknown as { __sketch: { map: { loaded(): boolean } } }).__sketch.map.loaded());

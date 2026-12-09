@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { installGoogleReplay } from "./helpers/google-replay";
+import { installGoogleReplay, setProviderStatus } from "./helpers/google-replay";
 
 // The 3D town: one of her places as a pixel diorama, a signpost per route,
 // and the jump from a signpost into the route's 3D world and back. The fake
@@ -94,7 +94,7 @@ test("a signpost dives into its route; the town holds with her running until the
   await expect(page.getByTestId("overland-jump-travel").getByRole("button", { name: "Cancel" })).toBeVisible();
   await expect(page.getByTestId("overland-jump-status")).toHaveCount(0);
 
-  await page.evaluate(() => window.__GODIESEL_SET_PROVIDER_STATUS__?.("ready"));
+  await setProviderStatus(page, "ready");
   await expect(jump(page)).toHaveAttribute("data-jump-phase", "realm", { timeout: 30_000 });
   expect(await page.evaluate(() => window.__townPhases?.())).toEqual(["diving", "holding", "resolving", "realm"]);
   const stage = await page.evaluate(() => window.__townStage ?? []);

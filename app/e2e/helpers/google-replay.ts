@@ -121,3 +121,15 @@ export async function installGoogleReplay(page: Page, state: "ready" | "unavaila
     });
   }, state);
 }
+
+/**
+ * Set the Google 3D fixture's status. The fixture only installs its status
+ * hook when the replay surface mounts, which on a slow runner can come after
+ * the jump is already holding; a call before then did nothing, so wait for it.
+ */
+export async function setProviderStatus(page: Page, state: "ready" | "loading" | "unavailable") {
+  await page.waitForFunction(() => typeof (window as unknown as { __GODIESEL_SET_PROVIDER_STATUS__?: unknown }).__GODIESEL_SET_PROVIDER_STATUS__ === "function");
+  await page.evaluate((next) => {
+    (window as unknown as { __GODIESEL_SET_PROVIDER_STATUS__: (state: "ready" | "loading" | "unavailable") => void }).__GODIESEL_SET_PROVIDER_STATUS__(next);
+  }, state);
+}
