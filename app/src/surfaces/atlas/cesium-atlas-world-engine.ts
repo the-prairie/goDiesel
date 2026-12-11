@@ -155,6 +155,22 @@ function globalFlightDurationMs() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
 }
 
+/**
+ * The space behind the globe. `--atlas-ground` in src/index.css owns the
+ * colour; a missing or unreadable token fails the mount instead of leaving
+ * Cesium's default black.
+ */
+export function atlasGroundColor(element: Element): Color {
+  const ground = getComputedStyle(element).getPropertyValue("--atlas-ground").trim();
+  const color = ground ? Color.fromCssColorString(ground) : undefined;
+  if (!color) {
+    throw new Error(
+      `--atlas-ground ${ground ? `is not a CSS colour (${ground})` : "is not set on the Atlas container"}; define it in src/index.css.`,
+    );
+  }
+  return color;
+}
+
 export class CesiumAtlasWorldEngine implements AtlasWorldEngine {
   private viewer?: Viewer;
   private resizeObserver?: ResizeObserver;
@@ -244,8 +260,7 @@ export class CesiumAtlasWorldEngine implements AtlasWorldEngine {
       guardAtlasCameraRotation(viewer.camera);
       this.removeAttribution = installAtlasAttribution(viewer.bottomContainer);
       viewer.camera.percentageChanged = 0.001;
-      const ground = getComputedStyle(container).getPropertyValue("--atlas-ground").trim();
-      if (ground) viewer.scene.backgroundColor = Color.fromCssColorString(ground);
+      viewer.scene.backgroundColor = atlasGroundColor(container);
       const updateResolution = () => {
         viewer.resolutionScale = atlasResolutionScale(
           container.clientWidth, container.clientHeight, window.devicePixelRatio,
