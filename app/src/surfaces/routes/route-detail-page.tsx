@@ -30,7 +30,7 @@ import { singleRouteMicrosite } from "@/app/single-route-microsite";
 import { findRouteBySlug } from "@/data/routes";
 import { routeLibraryReturnPath } from "@/data/route-library-return";
 import { useRouteDetail, type RouteDetailState } from "@/data/use-route-detail";
-import { climbLabel, type QuestRoute } from "@/domain/route";
+import { climbLabel, climbMetric, NOT_RECORDED, type QuestRoute } from "@/domain/route";
 import { useIsMobile } from "@/ui/use-mobile";
 import { cn } from "@/ui/utils";
 import {
@@ -380,7 +380,7 @@ function RouteMargin({
                 />
                 <LeafMetric
                   label="Climb"
-                  value={route.elevationGainM === null ? "Not recorded" : `${route.elevationGainM.toLocaleString()} m`}
+                  value={climbMetric(route)}
                 />
                 <LeafMetric label="Activity" value={route.type} />
                 <LeafMetric
@@ -500,7 +500,7 @@ function routeDateLabel(lifecycle: QuestRoute["lifecycle"]) {
 }
 
 function formatRouteDate(value: string) {
-  if (!value) return "Not recorded";
+  if (!value) return NOT_RECORDED;
 
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return value;

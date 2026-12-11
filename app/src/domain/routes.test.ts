@@ -484,7 +484,6 @@ describe("elevation status", () => {
       expect(typeof generated.elevation_gain_m).toBe("number");
       const route = parseRouteSummary(generated);
       expect(route.elevationGainM).toBe(generated.elevation_gain_m);
-      expect(route.elevationGainM).toBe(generated.elevation_gain_m);
       expect(climbLabel(route)).toBe(`${(generated.elevation_gain_m as number).toLocaleString()} m up`);
       expect(route.trace.map((point) => point.elev)).toEqual(
         (generated.trace as unknown[][]).map((point) => point[2]),
@@ -498,7 +497,6 @@ describe("elevation status", () => {
       expect(generated).not.toHaveProperty("elevation_status");
       expect(typeof generated.elevation_gain_m).toBe("number");
       const route = parseRouteDetail(generated);
-      expect(route.elevationGainM).toBe(generated.elevation_gain_m);
       expect(route.elevationGainM).toBe(generated.elevation_gain_m);
       expect(route.route.map((point) => point.elev)).toEqual(
         (generated.route as { elev: number }[]).map((point) => point.elev),
@@ -516,7 +514,6 @@ describe("elevation status", () => {
   it("parses a detail with unknown elevation without a zero climb", () => {
     const route = parseRouteDetail(unknownElevationDetail());
 
-    expect(route.elevationGainM).toBeNull();
     expect(route.elevationGainM).toBeNull();
     expect(climbLabel(route)).toBe("Climb not recorded");
     expect(climbLabel(route)).not.toMatch(/\b0 m\b/);
@@ -540,7 +537,6 @@ describe("elevation status", () => {
 
     expect(route.elevationGainM).toBeNull();
     expect(route.replay.geometryStatus).toBe("ready");
-    expect(route.elevationGainM).toBeNull();
     expect(climbLabel(route, "m of climbing")).toBe("Climb not recorded");
   });
 
