@@ -38,6 +38,7 @@ import {
   type CourseOperation,
   type CourseProgress,
 } from "./course-workspace-state";
+import { PLANNED_ROUTE_PREVIEW_TITLE } from "@/domain/planned-route-preview";
 
 const progressCopy: Record<CourseOperation, string> = {
   load: "Opening your planned routes…",
@@ -541,7 +542,7 @@ function CoursePreview({
     [course],
   );
   return (
-    <article className="min-w-0 space-y-4" aria-label="Planned route preview">
+    <article className="min-w-0 space-y-4" aria-label={PLANNED_ROUTE_PREVIEW_TITLE}>
       <div ref={ref} className={`space-y-2 ${scrollMargins}`}>
         <p className="text-xs uppercase tracking-widest text-ink-secondary">
           {saved ? "Saved planned route" : "Preview · not saved"}
