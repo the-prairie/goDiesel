@@ -6,8 +6,8 @@ import { CLIMB_NOT_RECORDED, climbMetric, NOT_RECORDED, recordedOr } from "@/dom
 
 const SRC = join(import.meta.dirname, "../..");
 const OWNER = "domain/route/contract.ts";
-// A string literal that is exactly the unknown-value copy, in any quote style.
-const DUPLICATE_COPY = /(["'`])(?:climb )?not recorded\1/gi;
+// The unknown-value copy as a whole string literal (any quote style) or as JSX text.
+const DUPLICATE_COPY = /(["'`])(?:climb )?not recorded\1|>\s*(?:climb )?not recorded\s*</gi;
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
