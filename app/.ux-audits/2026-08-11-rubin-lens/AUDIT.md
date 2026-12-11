@@ -35,7 +35,7 @@ The card should be the authored recommendation, while the rail should remain a q
 The labels "Regional globe" and "Open region" are functional but generic.
 The language should describe the experience being entered, such as "Enter Crete" or "Explore eight routes."
 
-Evidence: [01-daydream-start.png](01-daydream-start.png), [17-mobile-daydream.png](17-mobile-daydream.png)
+Evidence: [01-daydream-start.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/01-daydream-start.png), [17-mobile-daydream.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/17-mobile-daydream.png)
 
 ### 2. Terrain lens
 
@@ -48,7 +48,7 @@ The selected route line changes too subtly relative to the large reading panel.
 Choosing a terrain story should create an unmistakable spatial response: isolate the route, tilt or reframe the terrain, and let the selected statistic travel along the line.
 The panel should feel like a guided observation, not a metrics menu.
 
-Evidence: [02-daydream-terrain.png](02-daydream-terrain.png)
+Evidence: [02-daydream-terrain.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/02-daydream-terrain.png)
 
 ### 3. Regional route collection
 
@@ -64,7 +64,7 @@ This would let the map answer, "how is this route different?" while the card ans
 On mobile, the single-row story shelf is elegant, but its tiny scrollbar feels like desktop residue.
 Use a partial next card, snap behavior, and a simple count instead.
 
-Evidence: [03-daydream-route-collection.png](03-daydream-route-collection.png), [18-mobile-route-collection.png](18-mobile-route-collection.png)
+Evidence: [03-daydream-route-collection.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/03-daydream-route-collection.png), [18-mobile-route-collection.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/18-mobile-route-collection.png)
 
 ### 4. Route dossier
 
@@ -78,7 +78,7 @@ Opening a route should visually bind the photo, the selected line, and its chapt
 "Read the route story" is correctly primary.
 "Open live replay" should stay secondary until the live replay shares the same visual language.
 
-Evidence: [04-daydream-route-dossier.png](04-daydream-route-dossier.png)
+Evidence: [04-daydream-route-dossier.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/04-daydream-route-dossier.png)
 
 ### 5. Editorial route story
 
@@ -94,7 +94,7 @@ Each chapter should surface one specific remembered fact and one spatial moment.
 The mobile composition is especially strong.
 The full-bleed image, readable hierarchy, and visible next section create the most production-ready screen in the app.
 
-Evidence: [05-daydream-editorial-story.png](05-daydream-editorial-story.png), [19-mobile-editorial-story.png](19-mobile-editorial-story.png)
+Evidence: [05-daydream-editorial-story.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/05-daydream-editorial-story.png), [19-mobile-editorial-story.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/19-mobile-editorial-story.png)
 
 ### 6. Cinematic story flight
 
@@ -112,7 +112,7 @@ On interaction, the timeline should return.
 The mobile chapter controls have no accessible names in the rendered accessibility tree.
 They need stable labels even when visible text is removed.
 
-Evidence: [06-daydream-cinematic-replay.png](06-daydream-cinematic-replay.png), [20-mobile-cinematic-replay.png](20-mobile-cinematic-replay.png)
+Evidence: [06-daydream-cinematic-replay.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/06-daydream-cinematic-replay.png), [20-mobile-cinematic-replay.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/20-mobile-cinematic-replay.png)
 
 ### 7. Live Google 3D replay
 
@@ -129,7 +129,7 @@ Replace the product chrome with chapter-based progressive disclosure and a quiet
 On mobile, telemetry labels overlap, the route title truncates, and the bottom control density exceeds the available width.
 This is the highest-priority responsive defect.
 
-Evidence: [07-live-replay.png](07-live-replay.png), [24-mobile-live-replay.png](24-mobile-live-replay.png)
+Evidence: [07-live-replay.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/07-live-replay.png), [24-mobile-live-replay.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/24-mobile-live-replay.png)
 
 ### 8. Production Atlas
 
@@ -142,7 +142,7 @@ The Daydream regional model should become the primary Atlas experience, with the
 The production regional dock contains good route data but reads like a carousel of inventory.
 It should borrow the Daydream cards and reveal one route at a time as a memory with a clear spatial highlight.
 
-Evidence: [08-production-atlas.png](08-production-atlas.png), [09-production-atlas-region.png](09-production-atlas-region.png)
+Evidence: [08-production-atlas.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/08-production-atlas.png), [09-production-atlas-region.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/09-production-atlas-region.png)
 
 ### 9. Finder
 
@@ -159,7 +159,7 @@ A no-match state should preserve the user's intent and offer nearby recorded alt
 Mobile form ergonomics are solid, but the map arrives below a full screen of controls.
 Collapse the filters after submission and move the resulting route shelf into a draggable bottom surface over the map.
 
-Evidence: [10-finder.png](10-finder.png), [11-finder-results.png](11-finder-results.png), [25-mobile-finder.png](25-mobile-finder.png)
+Evidence: [10-finder.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/10-finder.png), [11-finder-results.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/11-finder-results.png), [25-mobile-finder.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/25-mobile-finder.png)
 
 ### 10. Route library
 
@@ -175,7 +175,7 @@ The desktop table overflows horizontally at the audited viewport, while the mobi
 Hash-route navigation also preserved the previous page's scroll position during the mobile walkthrough.
 Reloading reset the library to the top, so route transitions need explicit scroll restoration.
 
-Evidence: [13-routes-library.png](13-routes-library.png), [21-mobile-routes.png](21-mobile-routes.png), [23-mobile-routes-reload.png](23-mobile-routes-reload.png)
+Evidence: [13-routes-library.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/13-routes-library.png), [21-mobile-routes.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/21-mobile-routes.png), [23-mobile-routes-reload.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/23-mobile-routes-reload.png)
 
 ### 11. Route detail
 
@@ -188,7 +188,7 @@ When a route lacks a reviewed guide, the page becomes nearly all telemetry.
 The title also collapses to the region name, creating "Tokyo, Japan" as both eyebrow and heading.
 Use the user's activity title as the primary name and treat guide status as metadata, not the center of the experience.
 
-Evidence: [14-route-detail.png](14-route-detail.png)
+Evidence: [14-route-detail.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/14-route-detail.png)
 
 ### 12. Admin
 
@@ -200,7 +200,7 @@ Readiness, review status, provenance, and route metadata belong here.
 It should be visually and navigationally separated from the personal atlas.
 Keeping Admin in the same primary navigation gives an internal workflow equal weight to the user's emotional product.
 
-Evidence: [16-admin.png](16-admin.png)
+Evidence: [16-admin.png](https://github.com/the-prairie/goDiesel/blob/6af07265a9e71df7ababc57f8152d88a31de06f1/app/.ux-audits/2026-08-11-rubin-lens/16-admin.png)
 
 ## Ruthless Priorities
 
