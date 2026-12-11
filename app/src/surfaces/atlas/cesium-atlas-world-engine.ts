@@ -244,7 +244,8 @@ export class CesiumAtlasWorldEngine implements AtlasWorldEngine {
       guardAtlasCameraRotation(viewer.camera);
       this.removeAttribution = installAtlasAttribution(viewer.bottomContainer);
       viewer.camera.percentageChanged = 0.001;
-      viewer.scene.backgroundColor = Color.fromCssColorString("#030609");
+      const ground = getComputedStyle(container).getPropertyValue("--atlas-ground").trim();
+      if (ground) viewer.scene.backgroundColor = Color.fromCssColorString(ground);
       const updateResolution = () => {
         viewer.resolutionScale = atlasResolutionScale(
           container.clientWidth, container.clientHeight, window.devicePixelRatio,

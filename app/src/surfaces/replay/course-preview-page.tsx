@@ -94,7 +94,7 @@ function CoursePreviewLoader({ courseId }: { courseId: string }) {
           Back to course
         </Link>
       </Button>
-      <h1 className="text-xl font-semibold">3D course preview</h1>
+      <h1 className="text-xl font-semibold">3D planned route preview</h1>
       <p role={state.phase === "failed" ? "alert" : "status"}>
         {state.phase === "failed" ? state.message : "Loading saved course."}
       </p>
@@ -328,7 +328,7 @@ function CoursePreviewStage({
   const keyRejected = unavailable && statusReason === "authentication";
   return (
     <section
-      aria-label="3D course preview"
+      aria-label="3D planned route preview"
       className="immersive-replay fixed inset-0 z-[var(--z-map-controls)] overflow-hidden bg-canvas text-ink"
       data-testid="course-preview-stage"
       data-state={status.state}
@@ -373,7 +373,7 @@ function CoursePreviewStage({
             </Link>
           </Button>
           <div className="min-w-0">
-            <p className="text-xs text-ink-secondary">3D course preview</p>
+            <p className="text-xs text-ink-secondary">3D planned route preview</p>
             <h1 className="line-clamp-2 text-lg font-semibold sm:text-2xl">
               {course.name}
             </h1>

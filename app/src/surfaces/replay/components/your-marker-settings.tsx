@@ -174,7 +174,7 @@ export function YourMarkerSettings() {
         )}
         <div>
           <h3>Your marker</h3>
-          <p>Saved in this browser for every replay and course preview.</p>
+          <p>Saved in this browser for every replay and planned route preview.</p>
         </div>
       </div>
       {preference.photo ? (

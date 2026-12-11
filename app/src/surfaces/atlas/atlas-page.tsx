@@ -194,7 +194,7 @@ export function AtlasPage() {
     <section
       data-region-selected={Boolean(selectedRegion)}
       data-places-shown={showPlaces}
-      className="atlas-layout relative isolate h-[calc(100dvh-var(--mobile-navigation-height))] min-h-0 overflow-hidden bg-background md:h-dvh"
+      className="atlas-layout relative isolate h-[calc(100dvh-var(--mobile-navigation-height))] min-h-0 overflow-hidden bg-atlas-ground md:h-dvh"
     >
       <AtlasGlobe
         ref={globeRef}
