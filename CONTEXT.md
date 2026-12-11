@@ -204,8 +204,9 @@ words the product shows.
   climb is unknown, not zero. Inline summaries show **Climb not recorded**
   (`CLIMB_NOT_RECORDED`, presented through `climbLabel`); a metric tile already
   labelled Climb shows **Not recorded**. Renderers may draw such a point at
-  height 0, but presentation reads the elevation status, never the point. An
-  unknown climb cannot satisfy an explicit climb filter.
+  height 0, but presentation reads the route's `elevationGainM`, which is null
+  when the climb is unknown, never the point. An unknown climb cannot satisfy
+  an explicit climb filter.
 - **Discovered routes never publish supplied timing.** Timestamps in a
   discovered route's source describe whoever recorded the file, not the owner.
   They stay in the durable source, but the generator strips elapsed time and
