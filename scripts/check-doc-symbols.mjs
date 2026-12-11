@@ -42,7 +42,7 @@ function looksLikeCode(name) {
 }
 
 const options = parseArguments(process.argv.slice(2));
-const docs = trackedFiles(options.root, DOC_PATTERNS);
+const docs = trackedFiles(options.root, DOC_PATTERNS).filter((file) => fs.existsSync(path.join(options.root, file)));
 const sources = trackedFiles(options.root, ["."]).filter(
   (file) =>
     SOURCE_EXTENSIONS.has(path.extname(file)) &&
