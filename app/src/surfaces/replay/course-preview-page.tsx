@@ -39,6 +39,7 @@ import { useReducedMotion } from "@/ui/use-reduced-motion";
 import { cn } from "@/ui/utils";
 import "./components/immersive-replay.css";
 import { CoursePreviewControls } from "./components/course-preview-controls";
+import { PLANNED_ROUTE_PREVIEW_3D } from "@/domain/planned-route-preview";
 
 const GOOGLE_3D_REJECTED_TITLE = "Google 3D is unavailable";
 const GOOGLE_3D_REJECTED_MESSAGE =
@@ -94,7 +95,7 @@ function CoursePreviewLoader({ courseId }: { courseId: string }) {
           Back to course
         </Link>
       </Button>
-      <h1 className="text-xl font-semibold">3D planned route preview</h1>
+      <h1 className="text-xl font-semibold">{PLANNED_ROUTE_PREVIEW_3D}</h1>
       <p role={state.phase === "failed" ? "alert" : "status"}>
         {state.phase === "failed" ? state.message : "Loading saved course."}
       </p>
@@ -328,7 +329,7 @@ function CoursePreviewStage({
   const keyRejected = unavailable && statusReason === "authentication";
   return (
     <section
-      aria-label="3D planned route preview"
+      aria-label={PLANNED_ROUTE_PREVIEW_3D}
       className="immersive-replay fixed inset-0 z-[var(--z-map-controls)] overflow-hidden bg-canvas text-ink"
       data-testid="course-preview-stage"
       data-state={status.state}
@@ -373,7 +374,7 @@ function CoursePreviewStage({
             </Link>
           </Button>
           <div className="min-w-0">
-            <p className="text-xs text-ink-secondary">3D planned route preview</p>
+            <p className="text-xs text-ink-secondary">{PLANNED_ROUTE_PREVIEW_3D}</p>
             <h1 className="line-clamp-2 text-lg font-semibold sm:text-2xl">
               {course.name}
             </h1>
