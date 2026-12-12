@@ -211,7 +211,7 @@ export function AtlasSearch({
           )}
         </Button>
       </div>
-      <div id="atlas-search-options" hidden={!searchOpen} className="max-h-[min(32rem,calc(100dvh-12rem))] overflow-y-auto overscroll-contain rounded-b-[var(--radius-control)] bg-black/95">
+      <div id="atlas-search-options" hidden={!searchOpen} className="max-h-[min(32rem,calc(100dvh-12rem))] overflow-y-auto overscroll-contain rounded-b-[var(--radius-control)] bg-atlas-ground/95">
         {searchOpen && !unsupported ? (
           <RegionBrowser regions={regions} filter={query} selectedRegion={selectedRegion} onSelect={selectRegion} />
         ) : null}

@@ -23,6 +23,7 @@ import {
 import { Button } from "@/ui/button";
 import { SegmentedControl } from "@/ui/segmented-control";
 import "./your-marker-settings.css";
+import { PLANNED_ROUTE_PREVIEW } from "@/domain/planned-route-preview";
 
 export function YourMarkerSettings() {
   const preference = useSyncExternalStore(
@@ -174,7 +175,7 @@ export function YourMarkerSettings() {
         )}
         <div>
           <h3>Your marker</h3>
-          <p>Saved in this browser for every replay and course preview.</p>
+          <p>Saved in this browser for every replay and {PLANNED_ROUTE_PREVIEW}.</p>
         </div>
       </div>
       {preference.photo ? (

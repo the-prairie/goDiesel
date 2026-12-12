@@ -61,3 +61,8 @@ app/.cache/
 # own content. They never enter git; make-dist ships only entries she flags
 # public (app/scripts/moments-dist.mjs).
 /app/public/moments/
+
+# Review and audit screenshots are one run's evidence, not source. Attach them
+# to the pull request or the run's result (test_repository_hygiene.py).
+/.impeccable/review/
+/app/.ux-audits/**/*.png

@@ -186,9 +186,21 @@ export const CURATION_FIELDS = curationFields;
 type ClimbFields = Pick<RouteSummary, "elevationGainM">;
 
 export const CLIMB_NOT_RECORDED = "Climb not recorded";
+/** The value of a metric tile whose own label already names what is unknown. */
+export const NOT_RECORDED = "Not recorded";
+
+/** `format(value)`, or "Not recorded" when the value is unknown. */
+export function recordedOr(value: number | null, format: (recorded: number) => string): string {
+  return value === null ? NOT_RECORDED : format(value);
+}
 
 /** "1,240 m up", or "Climb not recorded". Never a zero climb for unknown elevation. */
 export function climbLabel(route: ClimbFields, unit = "m up"): string {
   const climbM = route.elevationGainM;
   return climbM === null ? CLIMB_NOT_RECORDED : `${climbM.toLocaleString()} ${unit}`;
+}
+
+/** A Climb tile's value: "1,240 m", or "Not recorded". */
+export function climbMetric(route: ClimbFields): string {
+  return recordedOr(route.elevationGainM, (climbM) => `${climbM.toLocaleString()} m`);
 }
