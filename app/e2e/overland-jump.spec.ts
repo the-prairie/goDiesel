@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { installGoogleReplay } from "./helpers/google-replay";
+import { installGoogleReplay, setProviderStatus } from "./helpers/google-replay";
 
 // The Overland jump: from a route's entry into its 3D world under our pixel
 // cover, and back. The fake Google engine stands in for the map; its
@@ -99,7 +99,7 @@ test("Enter dives into the route, holds until the scene is ready, then wipes to 
   await expect(page.getByTestId("overland-jump-status")).toHaveText("Loading the 3D view.");
   expect(await page.evaluate(() => window.__GODIESEL_GOOGLE_MOUNTS__)).toBe(1);
 
-  await page.evaluate(() => window.__GODIESEL_SET_PROVIDER_STATUS__?.("ready"));
+  await setProviderStatus(page, "ready");
   await expect(jump(page)).toHaveAttribute("data-jump-phase", "realm");
   expect(await phases(page)).toEqual(["browsing", "diving", "holding", "resolving", "realm"]);
   await expect(jump(page)).toHaveAttribute("data-pixel-level", "1");
@@ -214,7 +214,7 @@ test("any key during the wipe skips to the 3D world", async ({ page }) => {
   await openEntry(page);
   await page.getByRole("button", { name: "Enter route", exact: true }).click();
   await expect(jump(page)).toHaveAttribute("data-jump-phase", "holding");
-  await page.evaluate(() => window.__GODIESEL_SET_PROVIDER_STATUS__?.("ready"));
+  await setProviderStatus(page, "ready");
   await page.waitForFunction(() => document.querySelector("[data-jump-phase]")?.getAttribute("data-jump-phase") === "resolving", null, { polling: "raf" });
   await page.keyboard.press("x");
   await expect(jump(page)).toHaveAttribute("data-jump-phase", "realm");

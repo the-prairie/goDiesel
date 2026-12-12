@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { installGoogleReplay } from "./helpers/google-replay";
+import { installGoogleReplay, setProviderStatus } from "./helpers/google-replay";
 
 // The 3D town: one of her places as a pixel diorama, a signpost per route,
 // and the jump from a signpost into the route's 3D world and back. The fake
@@ -23,6 +23,10 @@ const town = (page: Page) => page.getByTestId("overland-town");
 const jump = (page: Page) => page.getByTestId("overland-jump");
 // The town's camera breathes, so signposts drift by a pixel or two: clicks do not wait for them to settle.
 const sign = (page: Page, number: string) => page.getByTestId("overland-town-signs").getByRole("button", { name: new RegExp(`^No\\. ${number}:`) });
+
+// The town is drawn by the CPU in the test browser: opening it alone takes 13 to 25 s, so the
+// default 30 s per test ran out at random, in a different test each time, whenever the machine was busy.
+test.describe.configure({ timeout: 90_000 });
 
 async function openTown(page: Page, query = "?quality=low") {
   await page.goto(`/#/lab/overland/town/${KYOTO.slug}${query}`);
@@ -90,7 +94,7 @@ test("a signpost dives into its route; the town holds with her running until the
   await expect(page.getByTestId("overland-jump-travel").getByRole("button", { name: "Cancel" })).toBeVisible();
   await expect(page.getByTestId("overland-jump-status")).toHaveCount(0);
 
-  await page.evaluate(() => window.__GODIESEL_SET_PROVIDER_STATUS__?.("ready"));
+  await setProviderStatus(page, "ready");
   await expect(jump(page)).toHaveAttribute("data-jump-phase", "realm", { timeout: 30_000 });
   expect(await page.evaluate(() => window.__townPhases?.())).toEqual(["diving", "holding", "resolving", "realm"]);
   const stage = await page.evaluate(() => window.__townStage ?? []);

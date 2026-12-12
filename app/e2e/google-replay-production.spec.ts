@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { installGoogleReplay } from "./helpers/google-replay";
+import { installGoogleReplay, setProviderStatus } from "./helpers/google-replay";
 
 test("manual map input releases camera ownership while playback continues", async ({ page }) => {
   await installGoogleReplay(page, "ready");
@@ -438,13 +438,6 @@ test("Ember Replay settings use clear labels and reachable controls on mobile", 
   await expect(page.getByTestId("replay-stage")).toHaveAttribute("data-grounding-mode", "ground");
 });
 
-async function setProviderStatus(page: Page, state: "ready" | "loading" | "unavailable") {
-  await page.evaluate((state) => {
-    (window as typeof window & {
-      __GODIESEL_SET_PROVIDER_STATUS__?: (state: "ready" | "loading" | "unavailable") => void;
-    }).__GODIESEL_SET_PROVIDER_STATUS__?.(state);
-  }, state);
-}
 
 test("retains keyboard play intent while the provider is loading", async ({ page }) => {
   await installGoogleReplay(page, "loading");
