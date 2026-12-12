@@ -1,10 +1,16 @@
-// The route contract. Types only, per CONTEXT.md section 2.
+// The route contract, per CONTEXT.md section 2. Types, plus the climb accessors
+// that keep an unknown climb from reading as zero.
 
 import type { RouteLifecycle } from "@/domain/route/lifecycle";
 import { curationFields } from "@/domain/route/parse-shared";
 
 export type RouteActivityType = "Run" | "Ride" | string;
 export type RouteGeometryStatus = "ready" | "missing" | "invalid";
+/**
+ * Whether the source recorded elevation. Absent in generated data means
+ * `recorded`: every record generated before this field existed has a recorded
+ * gain. `unavailable` routes carry `elevation_gain_m: null`.
+ */
 export type RouteElevationStatus = "recorded" | "unavailable";
 
 export interface RoutePoint {
@@ -43,7 +49,6 @@ export interface RouteDiscontinuityEvidence {
 
 export interface RouteProvenance {
   temporal: RouteTemporalProvenance;
-  elevation?: { status: RouteElevationStatus };
   track: { segmentCount: number };
   discontinuities: RouteDiscontinuityEvidence[];
 }
@@ -118,12 +123,16 @@ export interface RouteSummary {
   region: string;
   date: string;
   distanceKm: number;
+  /**
+   * Recorded climb in metres, or null when the source recorded no elevation
+   * (generated `elevation_status: "unavailable"`). Null is the only way to
+   * say "unknown": narrow on it, or present it through `climbLabel`.
+   */
   elevationGainM: number | null;
-  elevationStatus?: RouteElevationStatus;
   type: RouteActivityType;
   description: string;
   completionRule: string;
-  difficulty: string;
+  effortTier: string;
   theme: string;
   xp: number;
   trace: RoutePoint[];
@@ -157,7 +166,7 @@ export interface GeneratedQuestRoute {
   type?: unknown;
   description?: unknown;
   completion_rule?: unknown;
-  difficulty?: unknown;
+  effort_tier?: unknown;
   theme?: unknown;
   xp?: unknown;
   trace?: unknown;
@@ -173,3 +182,25 @@ export interface GeneratedQuestRoute {
 }
 
 export const CURATION_FIELDS = curationFields;
+
+type ClimbFields = Pick<RouteSummary, "elevationGainM">;
+
+export const CLIMB_NOT_RECORDED = "Climb not recorded";
+/** The value of a metric tile whose own label already names what is unknown. */
+export const NOT_RECORDED = "Not recorded";
+
+/** `format(value)`, or "Not recorded" when the value is unknown. */
+export function recordedOr(value: number | null, format: (recorded: number) => string): string {
+  return value === null ? NOT_RECORDED : format(value);
+}
+
+/** "1,240 m up", or "Climb not recorded". Never a zero climb for unknown elevation. */
+export function climbLabel(route: ClimbFields, unit = "m up"): string {
+  const climbM = route.elevationGainM;
+  return climbM === null ? CLIMB_NOT_RECORDED : `${climbM.toLocaleString()} ${unit}`;
+}
+
+/** A Climb tile's value: "1,240 m", or "Not recorded". */
+export function climbMetric(route: ClimbFields): string {
+  return recordedOr(route.elevationGainM, (climbM) => `${climbM.toLocaleString()} m`);
+}

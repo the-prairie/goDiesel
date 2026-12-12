@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-08-31
+last_updated: 2026-12-06
 status: canonical
 ---
 
@@ -13,18 +13,32 @@ established term. When required language is missing, record it as a
 domain-modeling gap in this file rather than inventing a local word.
 
 Architecture decisions live under `docs/adr/`. Product direction lives in
-`STRATEGY.md`. This file is the shared language between them.
+`STRATEGY.md`. This file is the shared language between them. Where a design
+document disagrees with this file or `STRATEGY.md` about a domain word or about
+honesty, this file and `STRATEGY.md` win.
 
-Agent operating mechanics live under `docs/architecture/` and focused procedures live under `docs/agents/`.
-Those documents must use this vocabulary and must not redefine it.
+This file records rules, not live state. It holds no route counts. Query the
+current numbers from `quests.json` and
+`app/src/data/generated/routes.manifest.json` when you need them.
 
-## Live state is queried
+## Course workspace (not a product surface)
 
-This file defines durable meaning and invariants, not live counts or readiness.
+The course workspace at `/courses` is where the owner plans a route: it stores
+imported and generated courses separately from completed activities. It is a
+tool reached from Routes, **not** one of the canonical surfaces. There are
+exactly five surfaces: Atlas, Finder, Routes, Replay, and Admin (section 6).
 
-Run `./scripts/route.sh status` for current atlas and route state.
-Inspect Git, provider, and deployment state directly before making a current-state claim.
-Do not maintain dynamic counts, current branches, credential status, or deployment status in canonical prose.
+In user-facing text a saved course is a **planned route**, and the save action
+reads **Save planned route**. A planned route is never a memory and is never
+replay-eligible (section 3). Courses preserve segmented geometry and source
+provenance. A generated course does not supply recorded replay telemetry. The
+UI and agents use the same validated HTTP commands for preview, explicit save,
+reopen, and GPX export. The canonical route catalog remains build-owned.
+
+`surfaces/courses` is the internal code name and stays. "Route studio" is a
+retired product word (section 8). See
+[ADR 0017](docs/adr/0017-course-workspace-is-separate-from-completed-activities.md)
+and the [course workspace API guide](docs/route-studio.md).
 
 ## 1. Product frame
 
@@ -50,15 +64,30 @@ sub-contexts and no translation layers between them.
 The central entity. A **route** is a real, specific path through the world,
 grounded in recorded activity data and enriched with owner curation.
 
-A route is identified by a **slug**.
-A Strava-backed route keeps its Strava **activity id** (for example `17665674778`).
-An imported GPX route receives one opaque `gpx-<id>` slug when its creation proposal is made.
-That imported slug is never derived from a mutable title, region, filename, checksum, or public share name.
-The slug is the stable public identifier and appears in every canonical URL.
-See ADR-0015.
+A route is identified by a **slug**. A slug is not always a Strava id:
+
+- A Strava-backed route keeps its Strava **activity id** (for example
+  `17665674778`).
+- An imported GPX route can carry an opaque `gpx-<id>` slug (ADR-0015). It is
+  never derived from a mutable title, region, filename, or share name.
+
+Code must not assume a slug is numeric. The slug is the stable public
+identifier and appears in every canonical URL.
 
 A route is **not** a segment, a plan, a workout, or a performance. Metrics exist
 to describe the experience, not to score it.
+
+### Discovery candidate
+
+Finder can preview an external **discovery candidate**: a named OpenStreetMap
+route relation with real member geometry and a source link. It is not yet a route
+in the owner's library, has no canonical route slug, and is never replayable.
+Source-tagged distance and derived mapped-path length are labelled separately;
+unknown climb or surface cannot satisfy an explicit filter. A candidate can be
+saved as an external plan on this device, retaining its source link and separate
+mapped sections. External plans appear in Planned routes, never in completed
+Atlas totals or Replay. GPX export preserves sections without inventing a
+recorded activity. Canonical import remains explicit. See ADR-0015.
 
 ### Activity record
 
@@ -68,10 +97,9 @@ the pointer to its original **source file**.
 
 ### Source file
 
-The original recorded geometry: a GPX or FIT file under `route_sources/`.
-Source files are the ground truth for geometry, elevation, and time.
-An imported source carries a stored SHA-256 digest that is revalidated whenever the route is read or built.
-Nothing downstream may contradict a source file.
+The original recorded geometry: a GPX or FIT file under `route_sources/`. Source
+files are the ground truth for geometry, elevation, and time. Nothing downstream
+may contradict them.
 
 ### Source kind
 
@@ -91,7 +119,8 @@ about a route again.
 ### Master routes list
 
 `quests.json` at the repository root. The owner-curated record of every known
-activity and its editorial state.
+activity and its editorial state. Its size changes with every curation pass;
+query it rather than quoting a count.
 
 Only `approved` routes with `visibility != "hidden"` are generated into the
 product.
@@ -104,11 +133,39 @@ product.
 | --- | --- |
 | `completed` | The owner recorded this route by doing it. It is a memory. |
 | `discovered` | The route's geometry is real and imported, but the owner has not recorded doing it. |
-| `planned` | An intention. It has no owner-recorded completion geometry and is never replay-eligible. It may reference visibly labelled planning-source geometry. |
+| `planned` | An intention. It has no recorded geometry and is never replay-eligible. |
 
 `completed` and `discovered` routes belong to Atlas. `planned` routes belong to
-Finder and are deliberately kept distinct from memories. A planned route must
-never be presented as something the owner has done.
+Finder and are deliberately kept distinct from memories.
+
+### Planned-route rules
+
+- A planned route is never a memory. It is never presented as something the
+  owner has done, and it never counts toward completed Atlas totals.
+- A planned route is never replay-eligible (section 7).
+- Planned routes come from three places: a Finder draft
+  (`godiesel.planned-routes.v1`), a saved discovery candidate
+  (`godiesel.external-plans.v1`), and a saved course from the course workspace.
+  None of them creates a canonical recorded route.
+- A saved discovery keeps its source link and separate mapped sections. GPX
+  export writes those sections without fabricated connectors, elevations, or
+  timestamps.
+
+### Routes collection labels
+
+Routes presents the whole library under the eyebrow **Your collection**. Its
+status filter uses exactly these labels:
+
+| Filter label | Lifecycle |
+| --- | --- |
+| Any status | all |
+| Completed | `completed` |
+| Planned | `planned` |
+| Discovered | `discovered` |
+
+Saved discovery candidates appear in their own **Saved discoveries** group, not
+mixed into route cards. A route guide's date line reads **Completed**,
+**Discovered**, or **Planned for**, matching the lifecycle.
 
 ## 4. Provenance and the honesty rule
 
@@ -138,20 +195,28 @@ Every value the product presents is one of:
 guessed timestamp and no third state. When time is unavailable, the product says
 so rather than estimating.
 
-Supplied timestamps on a `discovered` route remain in its durable source file, but are not published as owner elapsed time or pace.
-The public route has unavailable temporal provenance until owner-recorded completion evidence exists.
+### What the product says when it does not know
 
-### Elevation provenance
+These are the honesty rules a reader meets most often. Each one names the exact
+words the product shows.
 
-`elevation_status` and `provenance.elevation.status` are exactly `recorded` or `unavailable`.
-A GPX with missing elevation stores `null` at the generated source boundary and uses provider-relative terrain internally for rendering.
-It never turns missing altitude into a recorded zero, a zero-metre climb, or a zero-metre high point.
-
-### Route date
-
-An imported `discovered` route may use the empty string as the canonical unknown-date representation.
-The interface renders it as `Date not recorded`.
-A `completed` route still requires a valid `YYYY-MM-DD` activity date.
+- **Missing elevation is never 0.** When a source recorded no elevation, the
+  climb is unknown, not zero. Inline summaries show **Climb not recorded**
+  (`CLIMB_NOT_RECORDED`, presented through `climbLabel`); a metric tile already
+  labelled Climb shows **Not recorded**. Renderers may draw such a point at
+  height 0, but presentation reads the route's `elevationGainM`, which is null
+  when the climb is unknown, never the point. An unknown climb cannot satisfy
+  an explicit climb filter.
+- **Discovered routes never publish supplied timing.** Timestamps in a
+  discovered route's source describe whoever recorded the file, not the owner.
+  They stay in the durable source, but the generator strips elapsed time and
+  publishes `temporal.status = "unavailable"`
+  (`route_provenance.published_route_provenance`). A discovered route never
+  shows someone else's pace as the owner's experience.
+- **An unknown date shows Date not recorded.** A route card with no date shows
+  **Date not recorded**; the route guide's date tile, already labelled
+  Completed, Discovered, or Planned for, shows **Not recorded**. A missing date
+  is never replaced by a placeholder or today's date.
 
 ### Discontinuity
 
@@ -195,15 +260,22 @@ The schema is closed. Unknown fields are rejected rather than ignored.
 
 | Value | Meaning |
 | --- | --- |
-| `draft` | Partial curation is allowed. Admin presents it as not yet reviewed. |
+| `draft` | Partial curation is allowed. Presented as not yet reviewed. |
 | `reviewed` | The owner has approved it. All eight fields are required. |
 | `published` | Same completeness requirement as `reviewed`. |
 
-Admin and factual guide surfaces show an unreviewed route with the neutral label
-"Guide not yet reviewed".
-The Routes memory library omits guide review status and never uses draft guide
-copy as route context.
-An unreviewed route must never be given invented claims to fill the space.
+An unreviewed route guide discloses its draft status. Authorship/process notes
+stay in curation metadata rather than the reader-facing guide. Library cards use factual
+distance, activity, and climb summaries until prose is reviewed; they do not
+show editorial workflow badges or publish draft prose as finished guidance.
+Never invent claims to fill the space.
+
+Route-library covers omit AI badges and generation labels by product choice.
+They retain a quiet imagery-source credit; generation provenance stays in asset metadata.
+It is generated from each route's aerial source image; the recorded GPS trace is
+rendered separately. Full geography and trace share a fitted frame on mobile and
+desktop. Real maps and Replay retain their original geographic providers. See
+`scripts/route-covers/README.md` for assets, source metadata, and prompts.
 
 ## 6. Surfaces
 
@@ -221,36 +293,6 @@ routing, and tests.
 The root redirects to Atlas. Atlas is the home of the product; the card gallery
 is not.
 
-Routes uses `Collection` as the consumer-facing label for filtering by
-`lifecycle` without exposing curation workflow language.
-Its values map exactly as follows: `Atlas routes` includes `completed` and
-`discovered`, `Memories` is `completed`, `Discovered routes` is `discovered`,
-and `Planned routes` is `planned`.
-The default route library excludes `planned` routes; they appear only when the
-owner explicitly selects `Planned routes`, remain visibly labelled as plans,
-and open a source-honest plan detail that can return to Finder.
-Plan detail may edit future intent or remove the plan, but it never changes the
-planning source into recorded evidence.
-Changing place, activity, or source rebinds the plan atomically to a selected
-recorded source, resets the completion-time baseline, and updates its canonical
-plan identity.
-A saved plan may retain an immutable completed-source snapshot so Finder can
-reopen that source after catalog changes without treating the plan itself as a
-recorded activity.
-It may offer a `derived` completion candidate only when an independently
-recorded activity is later than the plan, matches its activity, region, and
-distance tolerance, and has recorded geometry near the planning trace.
-The planning source itself is never a completion candidate.
-The owner must compare and explicitly confirm a recorded candidate before the
-plan is removed and the existing recorded route opens as the memory.
-Route cards label source activity descriptions as `Recorded note`, approved
-guide interpretation as `Editorial hypothesis`, and missing source copy as
-`Recorded note unavailable`.
-Discovered routes do not promote an unproven description; they state that owner
-experience is unavailable.
-Card source labels are `Recorded activity`, `Imported geometry`, and `Planning
-intent` rather than lifecycle or guide-review workflow states.
-
 ### Related surface terms
 
 - **Leaf** — a single route's detail page, the field-guide page for one route.
@@ -266,6 +308,32 @@ intent` rather than lifecycle or guide-review workflow states.
 ## 7. Replay
 
 **Replay** is immersive playback of a recorded route through real-world imagery.
+
+**Chapters** divide a replay for navigation. There is one concept, with two
+sources:
+
+- **Distance chapters**, the default, divide the route into distance intervals.
+  Their terrain labels come from recorded elevation samples.
+- **Place chapters** replace those intervals with reviewed geographic chapters.
+  Their summaries use sourced place names anchored on recorded samples. Nearby
+  landmarks do not imply that the athlete entered or visited them. The product
+  credits them as **Place chapters from OpenStreetMap**.
+
+"Route story" is not a separate product concept; it folds into Chapters. The
+data for place chapters lives in `app/src/data/replay-stories/`, an internal name
+that stays. Each file includes map source links, a review date, and a geometry
+signature covering coordinates, distances, and recording-gap boundaries. A
+changed recording or an unreviewed route falls back to distance chapters. Place
+chapter data adds no runtime provider request.
+
+**Moments** identify features in the recorded elevation profile, such as its
+high point, low point, or a sustained descent. A moment's explanation states
+the measured basis. Missing recordings remain gaps in the profile.
+
+**Chapter preview** pauses playback and inspects a separate position. Browsing
+does not move the replay camera or change the session's distance. **Play from
+here** commits the preview position to the existing replay session. **Back to
+replay** discards the preview without seeking.
 
 **Replay mode** describes the intended visual world for a route:
 
@@ -304,6 +372,7 @@ prototype and survives only in:
 
 - `quests.json` (the master routes list)
 - the `QuestRoute` TypeScript type
+- `quests.generated.json`
 - the legacy `#quest/<slug>` hash, which is canonicalized to `#/routes/<slug>`
 
 Do not add new "quest" naming. Do not rename existing occurrences opportunistically
@@ -322,9 +391,16 @@ the contract as `@/domain/route`.
 These appear in the repository but are **not** domain vocabulary. Do not build on
 them without first establishing them here:
 
-- *kintsugi* — appears only as the filename `app/e2e/kintsugi-repairs.spec.ts`.
-  The domain term for the concept is **repair** (section 4).
-- *Retrace* — appears only in one test title. The domain term is **Replay**.
+- *kintsugi* — retired. The domain term for the concept is **repair**
+  (section 4); its spec is `app/e2e/route-repairs.spec.ts`.
+- *Retrace* — retired. The domain term is **Replay**. The internal
+  `data-hud-version="retrace"` attribute is not user-visible and is left alone.
+- *Route studio* — retired product word for the course workspace. Say "plan a
+  route" or "planned route" to users; `surfaces/courses` stays as the code name.
+- *Save course* — retired button label. The action is **Save planned route**.
+- *Route story* — folded into **Chapters** (section 7). `replay-stories` stays
+  as the data directory name.
+- *Automatic cinematic replay* — say **Replay**.
 - *weathered*, *field guide*, *recorded light*, *Route Genome* — design and
   research vocabulary from `docs/plans/` and `docs/spikes/`. They describe visual
   treatment and experiments, not the route model. `recorded light` and
@@ -353,8 +429,20 @@ These hold across the whole system. Breaking one is a defect, not a tradeoff.
     exception, because it is the composition root that builds the route table.
 12. `domain/` imports no upward layer, and no surface imports another surface.
     Shared components live in `ui/`.
+13. Missing elevation is never presented as 0. It shows **Climb not recorded**.
+14. A discovered route never publishes supplied timing: no elapsed time, and
+    temporal status `unavailable`.
+15. A route with an unknown date shows **Date not recorded**.
+16. A planned route is never a memory: it never counts toward completed Atlas
+    totals and is never presented as done.
+17. A slug is opaque. It may be a Strava activity id or `gpx-<id>`; code never
+    assumes it is numeric.
+18. There are exactly five surfaces: Atlas, Finder, Routes, Replay, and Admin.
+    The course workspace is a tool, not a surface.
 
-Invariants 11 and 12 are enforced by `app/src/structure.test.ts`.
+Invariants 11 and 12 are enforced by `app/src/structure.test.ts`. Invariant 13
+is covered by `app/src/domain/routes.test.ts` and invariant 14 by
+`test_route_provenance.py`.
 
 ## 10. Where things live
 
@@ -374,27 +462,19 @@ Invariants 11 and 12 are enforced by `app/src/structure.test.ts`.
 | Labs (no production commitment) | `app/src/labs/` |
 | Design system and shared components | `app/src/ui/` |
 | Private inputs | `../DieselDiaries`, `../Travel` (outside this repository) |
-| Agent orientation and task routing | `AGENTS.md` |
-| System architecture and operator model | `docs/architecture/` |
-| Focused operating procedures | `docs/agents/` |
-| Current and historical plans | `docs/plans/README.md` |
-| Agent control interface | `scripts/godiesel` |
-| Route compatibility interface | `scripts/route.sh` |
-| Ignored route-share proposals, result artifacts, receipts, staging, and recovery evidence | `.route-share/` |
-| Ignored capability verification evidence receipts | `.godiesel/evidence/` |
 
 ## 11. Domain-modeling gaps
 
 Recorded per `docs/agents/domain.md`. These are known missing pieces of language,
 not tasks with owners.
 
-1. **Region has no taxonomy.** `region` is a free-text label produced by
-   geocoding, and three separate region mappings exist in the Python layer
-   (bounding boxes in `build.py`, `REGIONS` in `admin.py`, and
-   `REGION_TIME_ZONES`). They can disagree, which silently drops a route's
-   timezone. The domain has no single definition of a region.
+1. ~~**Region has no taxonomy.**~~ **Closed 2026-11-06.** One region table in
+   `route_regions.py` owns the bounding boxes and the IANA timezone for each
+   label. A recorded route whose label has no timezone fails the build.
 2. ~~**`source_kind` is not modelled.**~~ **Closed 2026-08-08.** See section 2.
-3. **`bestInEarth` is editorial data stored in code.** It is a hardcoded set of
-   activity ids in `build.py` rather than curation held in `quests.json`.
-4. **"Difficulty" is overloaded.** It exists both as a generated quest attribute
-   and as a curated prose field, with no stated relationship between them.
+3. ~~**`bestInEarth` is editorial data stored in code.**~~ **Closed 2026-11-06.**
+   The owner sets `best_in_earth` on a route in `quests.json`. The generator
+   reads that flag when it builds replay metadata.
+4. ~~**"Difficulty" is overloaded.**~~ **Closed 2026-11-06.** The generated
+   Easy/Moderate/Epic value is `effort_tier`. Curated prose stays
+   `curation.difficulty`.

@@ -18,7 +18,7 @@ export const AtlasGlobe = forwardRef<AtlasGlobeHandle, AtlasGlobeProps>(
     return (
       <Suspense
         fallback={
-          <div className="absolute inset-0 grid place-items-center bg-[#02070a] text-sm text-white">
+          <div className="absolute inset-0 grid place-items-center bg-atlas-ground text-sm text-white">
             Opening the Atlas world.
           </div>
         }

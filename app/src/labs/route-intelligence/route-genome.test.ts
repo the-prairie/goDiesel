@@ -17,7 +17,7 @@ const fixture = parseRouteDetail({
   type: "Run",
   description: "Test description",
   completion_rule: "Complete it",
-  difficulty: "Moderate",
+  effort_tier: "Moderate",
   theme: "test",
   xp: 100,
   center_lat: 50,
@@ -55,6 +55,49 @@ describe("buildRouteGenome", () => {
       "Closed loop",
     );
     expect(genome.routePath.startsWith("M")).toBe(true);
+  });
+
+  it("does not present unknown elevation as a zero range or rhythm", () => {
+    const route = parseRouteDetail({
+        slug: "unknown-climb",
+        activity_id: "unknown-climb",
+        lifecycle: "discovered",
+        name: "Unknown climb",
+        subtitle: "",
+        activity_name: "Unknown climb",
+        region: "Test place",
+        date: "2026-01-01",
+        distance_km: 2,
+        elevation_gain_m: null,
+        elevation_status: "unavailable",
+        type: "Run",
+        description: "No elevation",
+        completion_rule: "Complete it",
+        effort_tier: "Open",
+        theme: "test",
+        xp: 100,
+        center_lat: 50,
+        center_lng: -120,
+        mid_idx: 1,
+        replay: {
+          mode: "atlas",
+          replay_eligible: true,
+          best_in_earth: false,
+          geometry_status: "ready",
+        },
+        route: [
+          { lat: 50, lng: -120, elev: null, d: 0 },
+          { lat: 50.01, lng: -120.01, elev: null, d: 1000 },
+          { lat: 50, lng: -120, elev: null, d: 2000 },
+        ],
+    });
+    const genome = buildRouteGenome(route);
+    for (const label of ["Climb density", "Vertical range", "Rhythm changes"]) {
+      const metric = genome.metrics.find((entry) => entry.label === label);
+      expect(metric?.value).toBeNull();
+      expect(metric?.display).toBe("Not recorded");
+      expect(metric?.display).not.toMatch(/\b0\b/);
+    }
   });
 
   it("replaces hypotheses with source-backed Earth Engine signals", () => {

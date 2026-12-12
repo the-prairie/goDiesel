@@ -1,10 +1,10 @@
-import type { QuestRoute, RoutePoint } from "@/domain/route";
+import { recordedOr, type QuestRoute, type RoutePoint } from "@/domain/route";
 
 export type GenomeConfidence = "recorded" | "derived" | "prototype";
 
 export interface RouteGenomeMetric {
   label: string;
-  value: number;
+  value: number | null;
   display: string;
   confidence: GenomeConfidence;
 }
@@ -225,7 +225,10 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
   const gradeVolatility =
     bins.slice(1).reduce((sum, bin, index) => sum + Math.abs(bin.gradePct - bins[index].gradePct), 0) /
     Math.max(1, bins.length - 1);
-  const climbDensity = (route.elevationGainM ?? 0) / route.distanceKm;
+  const climbM = route.elevationGainM;
+  const climbDensity = climbM === null ? null : climbM / route.distanceKm;
+  const verticalRangeM = climbM === null ? null : Math.max(...elevations) - Math.min(...elevations);
+  const rhythm = climbM === null ? null : gradeVolatility;
   const environmental = environmentalPriors[route.activityId] ?? [null, null, null, null, null];
   const environmentalLabels = [
     ["built", "Built texture"],
@@ -247,19 +250,19 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
       {
         label: "Climb density",
         value: climbDensity,
-        display: `${Math.round(climbDensity)} m / km`,
+        display: recordedOr(climbDensity, (density) => `${Math.round(density)} m / km`),
         confidence: "derived",
       },
       {
         label: "Vertical range",
-        value: Math.max(...elevations) - Math.min(...elevations),
-        display: `${Math.round(Math.max(...elevations) - Math.min(...elevations))} m`,
+        value: verticalRangeM,
+        display: recordedOr(verticalRangeM, (range) => `${Math.round(range)} m`),
         confidence: "derived",
       },
       {
         label: "Rhythm changes",
-        value: gradeVolatility,
-        display: `${fixed(gradeVolatility)} grade points`,
+        value: rhythm,
+        display: recordedOr(rhythm, (changes) => `${fixed(changes)} grade points`),
         confidence: "derived",
       },
       {
