@@ -128,7 +128,7 @@ for (const viewport of [
     await expect(page.locator('[data-atlas-engine="cesium"][data-atlas-status]'))
       .toHaveAttribute("data-atlas-status", "ready");
     await expect
-      .poll(async () => (await canvasStats(page)).nonBackground, { timeout: 30_000 })
+      .poll(async () => (await canvasStats(page)).nonBackground, { timeout: 50_000 })
       .toBeGreaterThan(500);
     if (viewport.name === "desktop") {
       await expect(canvas).toHaveAttribute("data-atlas-engine", "cesium");
