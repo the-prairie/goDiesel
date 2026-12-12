@@ -1,6 +1,7 @@
 // The handheld screens, drawn at their native pixel size. Each function
 // paints one frame from plain data; the page decides when to call it.
 
+import { NOT_RECORDED } from "@/domain/route";
 import { context2d, makeCanvas, roundRect, type Ctx } from "@/labs/overland/engine/canvas";
 import { graphemesOf, measureText } from "@/labs/overland/engine/font";
 import { C } from "@/labs/overland/engine/palette";
@@ -106,8 +107,6 @@ export interface EntryFrame {
   morePages: boolean;
   now: number;
 }
-
-const NOT_RECORDED = "Not recorded";
 
 export function drawEntryScreen(context: Ctx, frame: EntryFrame) {
   const w = SCREEN_WIDTH;

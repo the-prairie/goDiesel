@@ -11,6 +11,7 @@ import {
   type OverlandView,
 } from "@/app/route-paths";
 import { routes } from "@/data/routes";
+import { CLIMB_NOT_RECORDED } from "@/domain/route";
 import { context2d } from "@/labs/overland/engine/canvas";
 import { C } from "@/labs/overland/engine/palette";
 import {
@@ -548,7 +549,7 @@ function Entry({ entry, scale, reducedMotion, realm }: { entry: OverlandEntry; s
           <h1 id="overland-entry-title">{entry.title}</h1>
           <p data-testid="overland-entry-text">{entryBoxText(entry)}</p>
           {entry.note ? <p>{entryFacts(entry)}</p> : null}
-          <p>{entry.climbM === null ? "Climb not recorded" : `${entry.climbM.toLocaleString("en")} m of climb`}</p>
+          <p>{entry.climbM === null ? CLIMB_NOT_RECORDED : `${entry.climbM.toLocaleString("en")} m of climb`}</p>
           <p>{formatEntryDate(entry.date)}</p>
         </div>
       </section>
