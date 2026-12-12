@@ -201,7 +201,7 @@ The entries of kind `left-implicit` above are deliberate. Each reason is in the 
 These are open. Each is a known gap, not a decision.
 
 - The regional fallback clears its route paths before its geometry guard, but no automated test covers a session without geometry, because every bundled region has geometry.
-- An unrecorded climb still reads as 0 in region totals, in the maximum-climb filter, in search indexing, and in the route genome.
+- A route whose source recorded no elevation still has its points parsed at height 0, so elevation profiles and cinematic relief draw it as flat ground at 0 m.
 - `usePlannedRouteStorageStatus` exposes the planned-route memory-only mode, but no screen shows a "saved only in this tab" notice.
 - The standalone admin polls a running rebuild every two seconds with no deadline. If the owner server dies, polling never stops.
 - After a save, the standalone admin clears the drafts and refreshes. If that refresh fails, the cards are not re-rendered, so their dirty marking is stale.

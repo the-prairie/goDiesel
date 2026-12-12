@@ -82,6 +82,15 @@ async function canvasStats(page: Page) {
       delete window.__atlasCaptureHiddenElements;
     });
   }
+  // The page's own --atlas-ground (src/index.css), resolved to RGB by the browser.
+  const ground = await canvas.evaluate((element) => {
+    const probe = document.createElement("span");
+    probe.style.color = getComputedStyle(element).getPropertyValue("--atlas-ground");
+    document.body.append(probe);
+    const channels = getComputedStyle(probe).color.match(/\d+/g)!.slice(0, 3).map(Number);
+    probe.remove();
+    return channels;
+  });
   const pixels = PNG.sync.read(screenshot).data;
   let nonBackground = 0;
   let checksum = 0;
@@ -89,9 +98,9 @@ async function canvasStats(page: Page) {
   for (let index = 0; index < pixels.length; index += stride) {
     const value = pixels[index] + pixels[index + 1] + pixels[index + 2];
     const backgroundDistance =
-      Math.abs(pixels[index] - 2) +
-      Math.abs(pixels[index + 1] - 7) +
-      Math.abs(pixels[index + 2] - 10);
+      Math.abs(pixels[index] - ground[0]) +
+      Math.abs(pixels[index + 1] - ground[1]) +
+      Math.abs(pixels[index + 2] - ground[2]);
     if (backgroundDistance > 24) nonBackground += 1;
     checksum = (checksum + value * (index + 1)) % 2_147_483_647;
   }
@@ -113,8 +122,14 @@ for (const viewport of [
     await expect(canvas).toHaveAttribute("data-heat-lines", "66", {
       timeout: 15_000,
     });
-    const initialPixels = await canvasStats(page);
-    expect(initialPixels.nonBackground).toBeGreaterThan(500);
+    // data-heat-lines is written when the viewer attaches, before imagery, route
+    // threads or the camera flight, and even a ready world can sample blank
+    // until the software-GL frame lands. Wait for ready, then for real pixels.
+    await expect(page.locator('[data-atlas-engine="cesium"][data-atlas-status]'))
+      .toHaveAttribute("data-atlas-status", "ready");
+    await expect
+      .poll(async () => (await canvasStats(page)).nonBackground, { timeout: 50_000 })
+      .toBeGreaterThan(500);
     if (viewport.name === "desktop") {
       await expect(canvas).toHaveAttribute("data-atlas-engine", "cesium");
 

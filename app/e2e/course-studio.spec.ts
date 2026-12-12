@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile, mkdir } from "node:fs/promises";
+import { PLANNED_ROUTE_PREVIEW_TITLE } from "../src/domain/planned-route-preview";
 
 const gpx = (name: string) =>
   `<?xml version="1.0"?><gpx version="1.1" creator="goDiesel test" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${name}</name><desc>Two recorded sections</desc><trkseg><trkpt lat="37.7694" lon="-122.4862"><ele>31</ele></trkpt><trkpt lat="37.7701" lon="-122.4828"><ele>34</ele></trkpt></trkseg><trkseg><trkpt lat="37.7712" lon="-122.4780"/><trkpt lat="37.7720" lon="-122.4730"/></trkseg></trk></gpx>`;
@@ -23,7 +24,7 @@ for (const viewport of [
       mimeType: "application/gpx+xml",
       buffer: Buffer.from(gpx(name)),
     });
-    const preview = page.getByRole("article", { name: "Planned route preview" });
+    const preview = page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE });
     await expect(
       preview.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
@@ -100,7 +101,7 @@ test("drag and drop imports a GPX and malformed XML stays unsaved", async ({
     .getByLabel("Upload GPX")
     .dispatchEvent("drop", { dataTransfer: transfer });
   await expect(
-    page.getByRole("article", { name: "Planned route preview" }),
+    page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE }),
   ).toBeVisible();
   await page.getByLabel("Upload GPX").setInputFiles({
     name: "bad.gpx",
@@ -162,7 +163,7 @@ for (const [activity, viewport] of [
     await page
       .getByRole("button", { name: "Generate route", exact: true })
       .click();
-    const preview = page.getByRole("article", { name: "Planned route preview" });
+    const preview = page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE });
     await expect(preview).toBeVisible({ timeout: 75_000 });
     await expect(preview.getByLabel("Finder route map")).toHaveAttribute(
       "data-map-status",
@@ -423,7 +424,7 @@ test("a saved result remains visible while its detail request is pending", async
       page.getByRole("button", { name: "Download GPX", exact: true }),
     ).toBeEnabled();
     await expect(
-      page.getByRole("article", { name: "Planned route preview" }),
+      page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE }),
     ).toContainText("Saved planned route");
     releaseDetail!();
     await expect(
@@ -478,7 +479,7 @@ test("a failed save keeps the preview and retries without reloading", async ({
     mimeType: "application/gpx+xml",
     buffer: Buffer.from(gpx("fixture")),
   });
-  const preview = page.getByRole("article", { name: "Planned route preview" });
+  const preview = page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE });
   const save = preview.getByRole("button", { name: "Save planned route", exact: true });
   await save.click();
   const alert = page.getByRole("alert");
@@ -521,7 +522,7 @@ for (const width of [1440, 390]) {
     await page.goto(`/#/courses/${course.id}`);
     await page.getByText("Agent access & workspace connection", { exact: true }).click();
     const ownerToken = page.getByLabel("Workspace owner token");
-    const preview = page.getByRole("article", { name: "Planned route preview" });
+    const preview = page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE });
     for (const action of ["Disconnect", "Connect"]) {
       await ownerToken.fill("fixture-owner");
       await page.getByRole("button", { name: "Connect", exact: true }).click();
@@ -630,7 +631,7 @@ for (const viewport of [
     ).toBeVisible();
     studio.release();
     const heading = page
-      .getByRole("article", { name: "Planned route preview" })
+      .getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE })
       .getByRole("heading", { name: generatedCourse.name, exact: true });
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport({ ratio: 1 });
@@ -690,7 +691,7 @@ test("the preview arriving does not move a desktop page where both columns are v
   });
   studio.release();
   const heading = page
-    .getByRole("article", { name: "Planned route preview" })
+    .getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE })
     .getByRole("heading", { name: generatedCourse.name, exact: true });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });
@@ -761,7 +762,7 @@ for (const viewport of [
       mimeType: "application/gpx+xml",
       buffer: Buffer.from(gpx("fixture")),
     });
-    const preview = page.getByRole("article", { name: "Planned route preview" });
+    const preview = page.getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE });
     const heading = preview.getByRole("heading", { name: course.name, exact: true });
     await expect(heading).toBeFocused();
     const save = preview.getByRole("button", { name: "Save planned route", exact: true });
@@ -846,7 +847,7 @@ test("Generate route says what it is waiting for, one reason at a time", async (
   studio.release();
   await expect(
     page
-      .getByRole("article", { name: "Planned route preview" })
+      .getByRole("article", { name: PLANNED_ROUTE_PREVIEW_TITLE })
       .getByRole("heading", { name: generatedCourse.name, exact: true }),
   ).toBeFocused();
 });

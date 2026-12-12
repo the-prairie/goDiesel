@@ -53,3 +53,8 @@ node_modules/
 # Local experiments and unrelated build output, not part of goDiesel
 /lottie-player/
 /target/
+
+# Review and audit screenshots are one run's evidence, not source. Attach them
+# to the pull request or the run's result (test_repository_hygiene.py).
+/.impeccable/review/
+/app/.ux-audits/**/*.png

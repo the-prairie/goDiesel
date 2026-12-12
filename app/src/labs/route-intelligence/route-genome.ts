@@ -1,4 +1,4 @@
-import type { QuestRoute, RoutePoint } from "@/domain/route";
+import { recordedOr, type QuestRoute, type RoutePoint } from "@/domain/route";
 
 export type GenomeConfidence = "recorded" | "derived" | "prototype";
 
@@ -250,19 +250,19 @@ export function buildRouteGenome(route: QuestRoute): RouteGenome {
       {
         label: "Climb density",
         value: climbDensity,
-        display: climbDensity === null ? "Not recorded" : `${Math.round(climbDensity)} m / km`,
+        display: recordedOr(climbDensity, (density) => `${Math.round(density)} m / km`),
         confidence: "derived",
       },
       {
         label: "Vertical range",
         value: verticalRangeM,
-        display: verticalRangeM === null ? "Not recorded" : `${Math.round(verticalRangeM)} m`,
+        display: recordedOr(verticalRangeM, (range) => `${Math.round(range)} m`),
         confidence: "derived",
       },
       {
         label: "Rhythm changes",
         value: rhythm,
-        display: rhythm === null ? "Not recorded" : `${fixed(rhythm)} grade points`,
+        display: recordedOr(rhythm, (changes) => `${fixed(changes)} grade points`),
         confidence: "derived",
       },
       {

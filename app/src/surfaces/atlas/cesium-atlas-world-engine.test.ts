@@ -1,9 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   Cartesian3,
   Cesium3DTileset,
   Event as CesiumEvent,
   TileMapServiceImageryProvider,
+  type Color,
 } from "cesium";
 
 import {
@@ -303,7 +306,13 @@ interface FlightRequest {
  * A Cesium viewer double that records every canvas dataset change (a write
  * that repeats the current value is not a change) and every camera flight.
  */
+/** The one source of the Atlas ground colour, read the way the browser gets it. */
+const ATLAS_GROUND = /--atlas-ground:\s*([^;]+);/.exec(
+  readFileSync(new URL("../../index.css", import.meta.url), "utf8"),
+)![1].trim();
+
 function mountHarness({
+  atlasGround = ATLAS_GROUND as string,
   reducedMotion = false,
   webgl = true,
   webgl2 = true,
@@ -400,6 +409,9 @@ function mountHarness({
   });
   const container = { clientWidth: 1280, clientHeight: 720, replaceChildren: vi.fn() };
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("getComputedStyle", () => ({
+    getPropertyValue: (name: string) => (name === "--atlas-ground" ? ` ${atlasGround}` : ""),
+  }));
   vi.stubGlobal("HTMLElement", class {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const onStatus = vi.fn();
@@ -407,7 +419,7 @@ function mountHarness({
   const viewer = () => viewers.at(-1) as unknown as {
     destroy: ReturnType<typeof vi.fn>;
     useDefaultRenderLoop: boolean;
-    scene: { renderError: CesiumEvent };
+    scene: { renderError: CesiumEvent; backgroundColor?: Color };
     camera: { changed: CesiumEvent; setView: ReturnType<typeof vi.fn> };
   } | undefined;
   return {
@@ -496,6 +508,8 @@ describe("CesiumAtlasWorldEngine mount lifecycle (characterization)", () => {
     expect(h.globalFlights[0].duration).toBe(0.6);
     expect(h.values.cameraState).toBe("transitioning");
     expect(mounted).toBe(false);
+    // Space behind the globe is the --atlas-ground token, not pure black.
+    expect(h.viewer()!.scene.backgroundColor!.toCssHexString()).toBe(ATLAS_GROUND);
 
     h.globalFlights[0].complete!();
     await flushMicrotasks();
@@ -570,6 +584,31 @@ describe("CesiumAtlasWorldEngine mount lifecycle (characterization)", () => {
     expect(h.viewer()!.useDefaultRenderLoop).toBe(false);
     expect(h.values).toEqual(dataset);
   }
+
+  it("writes the Atlas ground colour only in src/index.css", () => {
+    const app = new URL("../../..", import.meta.url).pathname;
+    const files = (directory: string): string[] =>
+      readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(directory, entry.name);
+        if (entry.isDirectory()) return entry.name === "generated" ? [] : files(path);
+        return /\.(ts|tsx|css)$/.test(entry.name) ? [path] : [];
+      });
+    const copies = [...files(join(app, "src")), ...files(join(app, "e2e"))]
+      .filter((file) => relative(app, file) !== "src/index.css")
+      .filter((file) => readFileSync(file, "utf8").toLowerCase().includes(ATLAS_GROUND.toLowerCase()))
+      .map((file) => relative(app, file));
+    expect(copies, `Read --atlas-ground (or ATLAS_GROUND in this test) instead of copying ${ATLAS_GROUND}`).toEqual([]);
+  });
+
+  it("fails the mount loudly when the --atlas-ground token is missing or invalid", async () => {
+    vi.stubEnv("VITE_GOOGLE_MAPS_API_KEY", "");
+    for (const atlasGround of ["", "not-a-colour"]) {
+      const h = mountHarness({ atlasGround });
+      await h.mount();
+      expect(h.statuses()).toEqual([LOADING, COULD_NOT_LOAD]);
+      expect(String(vi.mocked(console.warn).mock.calls.at(-1)?.[1])).toContain("--atlas-ground");
+    }
+  });
 
   it("keeps a mount that failed after the viewer existed unavailable for selection", async () => {
     vi.stubEnv("VITE_GOOGLE_MAPS_API_KEY", "");

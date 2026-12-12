@@ -424,7 +424,7 @@ export const AtlasRegionalFallback = forwardRef<AtlasGlobeHandle, AtlasRegionalF
       data-atlas-engine="maplibre-regional-fallback"
       data-map-status={status}
       data-region-route-count={routes.features.length}
-      className="relative h-full w-full overflow-hidden bg-canvas"
+      className="relative h-full w-full overflow-hidden bg-atlas-ground"
     >
       <div
         ref={hostRef}
@@ -432,7 +432,7 @@ export const AtlasRegionalFallback = forwardRef<AtlasGlobeHandle, AtlasRegionalF
         aria-label={`${region.name} regional route map`}
         className="h-full w-full"
       />
-      {status === "loading" ? <div className="absolute inset-0 z-[2] bg-canvas" /> : null}
+      {status === "loading" ? <div className="absolute inset-0 z-[2] bg-atlas-ground" /> : null}
       <svg
         aria-hidden="true"
         data-regional-route-overlay="true"

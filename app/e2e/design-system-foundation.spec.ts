@@ -122,26 +122,30 @@ test("field-guide fixture is responsive and honors reduced motion", async ({
     // Font swapping changes paragraph wrapping; measure the rendered design.
     await page.evaluate(() => document.fonts.ready);
 
-    const layout = await page.evaluate(() => ({
-      viewportWidth: window.innerWidth,
-      documentWidth: document.documentElement.scrollWidth,
-      clippedFixtureElements: Array.from(
-        document.querySelectorAll<HTMLElement>(
-          '[data-testid="field-guide-foundation"] [data-clipping-check]',
-        ),
-      )
-        .filter((element) => {
-          const rect = element.getBoundingClientRect();
-          return (
-            element.scrollWidth > element.clientWidth + 1 ||
-            rect.left < -1 ||
-            rect.right > window.innerWidth + 1
-          );
-        })
-        .map((element) => element.dataset.clippingCheck),
-    }));
-    expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
-    expect(layout.clippedFixtureElements).toEqual([]);
+    // Resizing can briefly leave the previous wrapping in place. Check both
+    // widths and clipping against the same layout on each attempt.
+    await expect(async () => {
+      const layout = await page.evaluate(() => ({
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        clippedFixtureElements: Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '[data-testid="field-guide-foundation"] [data-clipping-check]',
+          ),
+        )
+          .filter((element) => {
+            const rect = element.getBoundingClientRect();
+            return (
+              element.scrollWidth > element.clientWidth + 1 ||
+              rect.left < -1 ||
+              rect.right > window.innerWidth + 1
+            );
+          })
+          .map((element) => element.dataset.clippingCheck),
+      }));
+      expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
+      expect(layout.clippedFixtureElements).toEqual([]);
+    }).toPass({ timeout: 5_000 });
     await expect(page.getByTestId("foundation-skeleton")).toHaveCSS(
       "animation-name",
       "none",

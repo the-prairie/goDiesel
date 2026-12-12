@@ -401,6 +401,10 @@ test('rebuild failure shows the exit code and keeps stderr behind a disclosure',
   await page.route('**/api/rebuild', route => route.fulfill({ json: { ok: true, rebuild: rebuildSnapshot('running', startId) } }));
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(adminUrl);
+  // The page reads the owner status once on load and adopts a running rebuild,
+  // so the stub may report run-b only after that read has answered idle.
+  await expect.poll(() => owner.reads).toBe(1);
+  await expect(page.locator('#rebuildBtn')).toBeEnabled();
   owner.rebuild = rebuildSnapshot('running', 'run-b');
   await page.locator('#rebuildBtn').click();
   await expect(page.locator('#rebuildStatusText')).toHaveText('↻ REBUILDING SITE · run-b');

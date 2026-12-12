@@ -31,6 +31,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-canvas: var(--canvas);
+  --color-atlas-ground: var(--atlas-ground);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-muted: var(--surface-muted);
@@ -52,6 +53,8 @@
   color-scheme: dark;
   font-family: var(--font-interface);
   --canvas: #000000;
+  /* Atlas ground: --coral at 8% over black. The Cesium scene reads it too. */
+  --atlas-ground: #130c0a;
   --surface: rgb(0 0 0 / 82%);
   --surface-raised: rgb(255 255 255 / 6%);
   --surface-muted: rgb(255 255 255 / 8%);

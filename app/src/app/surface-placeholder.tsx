@@ -1,4 +1,5 @@
 import { cn } from "@/ui/utils";
+import { PLANNED_ROUTE_PREVIEW, PLANNED_ROUTE_PREVIEW_TITLE } from "@/domain/planned-route-preview";
 
 // What a surface looks like while its code downloads. It reserves the
 // surface's own layout, so nothing jumps when the surface replaces it, and it
@@ -28,7 +29,7 @@ const SURFACE_COPY: Record<Surface, { title: string; status: string }> = {
   route: { title: "Route guide", status: "Loading route details." },
   replay: { title: "Replay", status: "Opening Replay…" },
   courses: { title: "Plan a route", status: "Opening route planning…" },
-  "course-preview": { title: "Course preview", status: "Opening the course preview…" },
+  "course-preview": { title: PLANNED_ROUTE_PREVIEW_TITLE, status: `Opening the ${PLANNED_ROUTE_PREVIEW}…` },
   admin: { title: "Admin", status: "Opening Admin…" },
   lab: { title: "Lab", status: "Opening the lab…" },
   missing: { title: "Page not found", status: "Opening goDiesel…" },

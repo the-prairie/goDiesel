@@ -26,7 +26,7 @@ import {
   type RouteVisualScene,
 } from "@/labs/route-intelligence/route-genome";
 import { loadRouteDetail } from "@/data/route-repository";
-import { climbLabel } from "@/domain/route";
+import { climbLabel, NOT_RECORDED } from "@/domain/route";
 import { cn } from "@/ui/utils";
 import {
   initialRouteIntelligenceState,
@@ -388,7 +388,7 @@ function RoutePortrait({ entry, active }: { entry: LabRoute; active: boolean }) 
         <div className="grid grid-cols-3 gap-px self-start border border-[var(--line)] bg-[var(--line)] text-center">
           {[
             [route.distanceKm.toFixed(1), "km"],
-            [route.elevationGainM === null ? "—" : route.elevationGainM.toLocaleString(), route.elevationGainM === null ? "climb not recorded" : "m up"],
+            route.elevationGainM === null ? [NOT_RECORDED, "climb"] : [route.elevationGainM.toLocaleString(), "m up"],
             [route.route.length.toLocaleString(), "points"],
           ].map(([value, label]) => (
             <div className="min-w-[4.25rem] bg-[var(--surface-raised)] px-3 py-2" key={label}>

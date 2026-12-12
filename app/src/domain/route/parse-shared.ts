@@ -53,8 +53,8 @@ export function requiredSlug(input: GeneratedQuestRoute, context: string) {
 
 /**
  * A route whose source recorded no elevation carries `elev: null` points. The
- * renderers need a number, so such a point parses as 0; the status, not the
- * point, tells presentation that the height is unknown. A null elevation on a
+ * renderers need a number, so such a point parses as 0; the route's null
+ * `elevationGainM`, not the point, tells presentation that the height is unknown. A null elevation on a
  * recorded route is still a malformed point.
  */
 export function parsedRoutePoints(
